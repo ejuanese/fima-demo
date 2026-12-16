@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FIMA Presupuestos</title>
+<script>
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+}
+(function bootTheme() {
+  let theme = new URLSearchParams(location.search).get('theme');
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(theme);
+  window.addEventListener('message', event => {
+    if (event.source === parent && event.data && event.data.type === 'pana:theme') {
+      applyTheme(event.data.theme);
+    }
+  });
+})();
+// Deep-link params from a chat trick card (send_trick.sh --params). Declare each
+// one you read under "links" in manifest.json, or no card can send it. Anyone
+// can build this URL, so treat every value as untrusted: validate an id against
+// your own data before acting on it, and never use it as a path unchecked.
+function readParams() {
+  const out = {};
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (key !== 'theme') out[key] = value;
+  }
+  return out;
+}
+window.trickParams = readParams();
+</script>
+
+  <link rel="stylesheet" href="design/theme.css">
+  <script src="design/components.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js"></script>
+  <script src="seed.js"></script>
+  <script src="xlsx.js"></script>
+  <script src="export.js"></script>
+  <script src="app.js"></script>
+  <script src="mo.js"></script>
+  <script src="paquetes.js"></script>
+</head>
+<body>
+  <div class="demo-banner" style="position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:9999;font:12px system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .4s">Demo · los cambios se guardan solo en tu navegador</div><script>(function(){var b=document.querySelector(".demo-banner");if(sessionStorage.getItem("fdb")){b.remove();return}sessionStorage.setItem("fdb",1);setTimeout(function(){b.style.opacity=0;setTimeout(function(){b.remove()},500)},4000)})()</script>
+  <div class="shell"><nav class="side" aria-label="Navegación"></nav><main><div class="mobnav"></div><div id="view"></div></main></div>
+  <script>
+// Backend de la demo: estado en localStorage y permisos revisados en el navegador (mismas reglas que la versión completa).
+(function(){const K='fima-demo:docs:v5';['fima-demo:docs:v4','fima-demo:docs','fima-demo:docs:v3'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+const rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const wr=d=>localStorage.setItem(K,JSON.stringify(d));
+const REVISOR_OK=new Set(['estatus','historial','comentarios','congelado']);
+const PRES_EST=new Set(['Borrador','En revisión','Enviado al cliente']);const DEC=new Set(['Aprobado','Contratado','Rechazado']);
+const eq=(a,b)=>JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
+function check(d,actor,key,nv,accion){const us=d['usuarios:org']&&d['usuarios:org'].lista;if(!us)return null;
+  const u=us.find(x=>x.id===actor&&x.activo!==false);if(!u)return 'Usuario no válido';const nombre=u.nombre||'';
+  const rolEn=oid=>{if(u.admin)return 'Admin';const o=oid?d['obra:'+oid]:null;return ((o||{}).equipo||{})[u.id]};
+  const presAlguno=()=>u.admin||Object.keys(d).some(k=>k.startsWith('obra:')&&((d[k]||{}).equipo||{})[u.id]==='Presupuestador');
+  if(accion==='reset')return u.admin?null:nombre+' no es Admin';
+  const kind=key.split(':')[0],old=d[key]||null,nw=nv||null;
+  if(kind==='config'){if(!u.admin)return 'Solo un Admin cambia la configuración';if(!nv)return 'La configuración no se borra';const q=new Set((nv.unidades||[]).map(x=>x[0]));const ol=((d[key]||{}).unidades||['pza','mL','m2','m3','kg','hr','jor','servicio','(%)tr'].map(x=>[x])).map(x=>x[0]).filter(x=>!q.has(x));
+    for(const[k,b]of Object.entries(d))if(k.startsWith('base:'))for(const it of [...(b.insumos||[]),...(b.conceptos||[])])if(ol.includes(it.udm))return 'La unidad '+it.udm+' está en uso en '+(b.nombre||'una base');return null;}
+  if(kind==='usuarios')return u.admin?null:'Solo un Admin da de alta usuarios';
+  if(kind==='base')return presAlguno()?null:nombre+' no puede editar bases (solo Admin o Presupuestador)';
+  if(kind==='obra'){if(u.admin)return null;if(!old)return presAlguno()?null:nombre+' no puede crear proyectos';
+    if(!eq(old.equipo||{},(nw||{}).equipo||{}))return 'Solo un Admin asigna el equipo';
+    return rolEn(old.id)==='Presupuestador'?null:nombre+' no puede editar este proyecto';}
+  if(kind==='proy'){const rol=rolEn((old||nw||{}).obraId);const ea=(old||{}).estatus,en=(nw||{}).estatus;
+    if(old&&nw&&ea!==en){if(!['Admin','Revisor','Presupuestador'].includes(rol))return nombre+' ('+(rol||'sin rol')+') no puede cambiar el estatus';
+      if(rol==='Presupuestador'&&(!PRES_EST.has(en)||DEC.has(ea)))return 'Solo el Revisor del proyecto o un Admin puede aprobar o cambiar un presupuesto '+String(DEC.has(ea)?ea:en).toLowerCase();}
+    else if(!old&&nw&&DEC.has(en)&&!['Admin','Revisor'].includes(rol))return 'Solo el Revisor o un Admin puede aprobar';
+    if(rol==='Admin'||rol==='Presupuestador')return null;
+    if(rol==='Revisor'&&old&&nw){const bad=[...new Set([...Object.keys(old),...Object.keys(nw)])].filter(k=>!eq(old[k],nw[k])&&!REVISOR_OK.has(k));
+      return bad.length?'Revisor solo puede comentar o cambiar estatus (intentó: '+bad.sort().join(', ')+')':null;}
+    return nombre+' ('+(rol||'sin rol')+') no puede editar este presupuesto';}
+  return u.admin?null:'Sin permiso';}
+const trick={async query(n){if(n==='get_state')return {ok:true,docs:rd()};throw new Error(n)},
+async sendEvent(n,p){p=p||{};const d=rd();
+  if(n==='save_state'){const k=p.key,v=p.value;if(typeof k!=='string'||!k||k.length>80)return {ok:false,error:'clave inválida'};
+    const nv=(v==null||v==='')?null:(typeof v==='string'?JSON.parse(v):v);const err=check(d,p.actor,k,nv);if(err)return {ok:false,error:err,denied:true};
+    if(nv===null)delete d[k];else d[k]=nv;wr(d);return {ok:true}}
+  if(n==='reset_seed'){const err=check(d,p.actor,'',null,'reset');if(err)return {ok:false,error:err,denied:true};localStorage.removeItem(K);return {ok:true}}
+  return {ok:false,error:'Disponible en la versión completa'}}};
+window.startApp(trick);})();
+</script>
+</body>
+</html>

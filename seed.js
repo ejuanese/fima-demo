@@ -1,4 +1,4 @@
-// Semilla 60N (Kronoz, APU v10dic26). Ver notas "est" = precio estimado, no viene en el texto del spec.
+// Semilla Proyecto Demo (Constructora Ejemplo, APU v10dic26). Ver notas "est" = precio estimado, no viene en el texto del spec.
 (function(){
 const HOY='2026-12-10', QUIEN='Usuario Demo';
 // [clave, desc, udm, cat, sub, precio, est?, proveedor]
@@ -58,7 +58,7 @@ const CON=[
 ['5CADN-1520','Cadena de nivelación 15x20','mL',384.24,[['4CONC250HO',.03],['1ACE-V-003',3.2],['1CIMB-MAD',.4],['2CADN-MO',1]]],
 ['5V&B20-EPS-001-PB','Losa vigueta y bovedilla EPS 20 cm','m2',1269.09,[['1VIG-125',1.679],['1BOVEP15',1.7073],['4CONC250HO',.05],['1MALLA-66',1.1],['2LOSA-VB',1],['3VIBR-001',.05],['%HERR',.03],['%EPP',.02],['%IMSS',.143338]]],
 ['5CORTLOS','Juntas de dilatación, corte y sellado','mL',164.90,[['1SIKAFLEX',1],['2JUNT-MO',1],...CARGOS()]],
-['5-60N-ESC','Escalera 60N','pza',26146.21,[['4MB15-AUX',4.61],['4PELD-ESC',20.09]]],
+['5-DEMO-ESC','Escalera Proyecto Demo','pza',26146.21,[['4MB15-AUX',4.61],['4PELD-ESC',20.09]]],
 ['5IMPER-004','Impermeabilizante cementoso en losa','m2',269.55,[['7IMPER-CEM',1]]],
 ['5KIMP-BS01','Mortero arquitectónico Kimicolor blanco sascab','m2',421.22,[['7KIMI-001',1]]],
 ['5APLAN-001','Aplanado en muros laterales','m2',365.27,[['7APLAN-001',1]]],
@@ -67,24 +67,24 @@ const CON=[
 ];
 window.buildSeed=function(E){ // E = engine
   const insumos=INS.map(([clave,desc,udm,cat,sub,precio,est,prov])=>({clave,desc,udm,cat,sub,precio,fecha:HOY,est:!!est,
-    receta:null,proveedores:[{nombre:prov||'APU 60N',precio,fecha:HOY,actual:true}],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU 60N'}}));
-  insumos.push({clave:'4MB15-AUX',desc:'Muro de block 15x20x40 (auxiliar, dentro de la escalera)',udm:'m2',cat:'',sub:'',precio:0,fecha:HOY,receta:MURO.map(([c,q])=>({clave:c,cantidad:q})),proveedores:[],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU 60N'}});
-  const base={id:'kronoz-60n',nombre:'Kronoz 60N',nota:'importada del APU 10dic26',creado:{quien:QUIEN,fecha:HOY},insumos,conceptos:[],historial:{},pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16}};
+    receta:null,proveedores:[{nombre:prov||'APU Proyecto Demo',precio,fecha:HOY,actual:true}],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}}));
+  insumos.push({clave:'4MB15-AUX',desc:'Muro de block 15x20x40 (auxiliar, dentro de la escalera)',udm:'m2',cat:'',sub:'',precio:0,fecha:HOY,receta:MURO.map(([c,q])=>({clave:c,cantidad:q})),proveedores:[],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}});
+  const base={id:'kronoz-60n',nombre:'Proyecto Demo',nota:'importada del APU 10dic26',creado:{quien:QUIEN,fecha:HOY},insumos,conceptos:[],historial:{},pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16}};
   CON.forEach(([clave,desc,udm,cd,lin],i)=>{
-    const c={clave,desc,udm,lineas:lin.map(([k,q])=>({clave:k,cantidad:q})),creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU 60N'}};
+    const c={clave,desc,udm,lineas:lin.map(([k,q])=>({clave:k,cantidad:q})),creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}};
     base.conceptos.push(c);
     const got=E.cdMatriz(base,c.lineas);
     const res=Math.round((cd-got)*100)/100;
     if(res>0.004){const k='4SR-'+String(i+1).padStart(2,'0');
-      base.insumos.push({clave:k,desc:'Resto del APU sin desglose · '+desc,udm,cat:'Por asignar',sub:'Sin receta',precio:res,fecha:HOY,est:true,sinReceta:true,receta:null,proveedores:[{nombre:'APU 60N',precio:res,fecha:HOY,actual:true}],creado:{quien:QUIEN,fecha:HOY,nota:'Saldo para cuadrar el CD del APU'}});
+      base.insumos.push({clave:k,desc:'Resto del APU sin desglose · '+desc,udm,cat:'Por asignar',sub:'Sin receta',precio:res,fecha:HOY,est:true,sinReceta:true,receta:null,proveedores:[{nombre:'APU Proyecto Demo',precio:res,fecha:HOY,actual:true}],creado:{quien:QUIEN,fecha:HOY,nota:'Saldo para cuadrar el CD del APU'}});
       c.lineas.push({clave:k,cantidad:1});}
     else if(res<-0.004) console.warn('CD excede',clave,res);
   });
   const g=(nombre,hijos)=>({id:E.uid(),tipo:'grupo',nombre,hijos,abierto:true});
   const k=(clave,cantidad)=>({id:E.uid(),tipo:'concepto',clave,cantidad});
-  const obra={id:'p-e60n',clave:'E60N',nombre:'60 Norte, Escenario',cliente:'Kronoz',ubicacion:'60 Norte',creado:{quien:QUIEN,fecha:HOY}};
-  const proy={id:'e60n',obraId:obra.id,nombre:'E60N · 60 Norte, Escenario',baseId:base.id,version:'10dic26',estatus:'Aprobado',vigente:true,fecha:HOY,
-    creado:{quien:QUIEN,fecha:HOY,nota:'Versión 10dic26 del APU 60N'},
+  const obra={id:'p-e60n',clave:'Proyecto Demo',nombre:'Proyecto Demo, Escenario',cliente:'Constructora Ejemplo',ubicacion:'Proyecto Demo',creado:{quien:QUIEN,fecha:HOY}};
+  const proy={id:'e60n',obraId:obra.id,nombre:'Proyecto Demo, Escenario',baseId:base.id,version:'10dic26',estatus:'Aprobado',vigente:true,fecha:HOY,
+    creado:{quien:QUIEN,fecha:HOY,nota:'Versión 10dic26 del APU Proyecto Demo'},
     pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16},historial:[],
     arbol:[
       g('ESTRUCTURA',[g('Preliminares',[k('5TRAZO-001',53.31),k('5EXC-001',4.44)]),
@@ -92,7 +92,7 @@ window.buildSeed=function(E){ // E = engine
         g('Firme',[k('5BARR-001',9.88),k('5FIRM-001-PB',9.88)]),
         g('Muros',[k('5MB15-001-PB',36.32),k('5CAST-1515',13.5),k('5ANCL-001',7.5),k('5CADN-1520',45.4)]),
         g('Losa',[k('5V&B20-EPS-001-PB',46.95),k('5CORTLOS',44.63)])]),
-      g('ESCALERA',[k('5-60N-ESC',1)]),
+      g('ESCALERA',[k('5-DEMO-ESC',1)]),
       g('ACABADOS',[k('5IMPER-004',46.95),k('5KIMP-BS01',37.66),k('5APLAN-001',37.66),k('5SELL-001',37.66)]),
       g('LOUVER',[k('5CAN-P01',1)])]};
   return {bases:[base],obras:[obra],proyectos:[proy]};

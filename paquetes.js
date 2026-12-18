@@ -332,7 +332,7 @@ ${e==='adj'?`<p class="note" style="padding:0 16px">Materiales a cargo del subco
 ${secs||`<p class="note">Aún no hay paquetes. Créalos en <a href="#" data-go="${G({v:'obra',obraId:p.obraId,tab:'paquetes'})}">Paquetes del proyecto</a>.</p>`}
 <h3 style="margin:20px 0 8px">Compra directa · insumos fuera de paquetes</h3><div class="card">${insTbl(fr,'Todo está en paquetes.')}</div>`;}
 
-// ---------- reporte por partida (formato de los paquetes de contratación de Kronoz) ----------
+// ---------- reporte por partida (formato de los paquetes de contratación de Constructora Ejemplo) ----------
 // Cada concepto se abre en su costo directo por tipo (material, MO, equipo y herramienta, subcontrato, otros) y su sobrecosto (indirectos; financiamiento, utilidad y cargos). Columnas ocultables; Excel y PDF respetan lo oculto.
 const RPC=[['clave','Clave',0],['udm','Unid.',0],['cant','Cant.',0],['pu','P.U.',0],['mat','Material',1],['mo','MO',1],['eq','Equipo y herr.',1],['sub','Subcontrato',1],['otr','Otros',1],['cd','Costo directo',1],['ind','Indirectos',1],['util','Financ., util. y cargos',1],['imp','Importe',1]];
 const RPCK='fima:rep-partida:ocultas';

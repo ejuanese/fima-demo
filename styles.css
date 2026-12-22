@@ -592,3 +592,10 @@ tr:hover .cmb,tr.sel .cmb,.cmb:focus-visible{opacity:.8}.cmb.has{opacity:1}.cmb.
 #xg-pres .og{width:18px;height:18px;font:700 13px/15px system-ui;border-color:rgba(0,0,0,.45);color:#222}
 #xg-pres .og0{width:18px}
 #xg-pres td.ckc .ck{vertical-align:middle;margin:0}
+/* v0.15.2 columna Com. */
+#xg-pres thead th,#xg-pres thead th.nob{color:#fff}
+#xg-pres th.ccn,#xg-pres td.ccn{text-align:center;padding-left:2px;padding-right:2px}
+#xg-pres td.ccn{cursor:pointer;font-size:11.5px;color:#bbb;font-variant-numeric:tabular-nums}
+#xg-pres td.ccn.has span{display:inline-block;min-width:20px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);color:#111;font-weight:700;line-height:18px}
+#xg-pres td.ccn.done span{opacity:.6}
+#xg-pres td.ccn:hover span{text-decoration:underline}

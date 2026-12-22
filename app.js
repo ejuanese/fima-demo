@@ -84,14 +84,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 const G=r=>esc(JSON.stringify(r));
 
 const ORG='Constructora Ejemplo',SEEDNAME='de ejemplo';
-const SUB=[['Proyectos','proyectos'],['Catálogos','categorias']];
+const SUB=[['Proyectos','proyectos'],['Catálogos','categorias'],['Insumos','insumosorg']];
 const CATV=['bases','insumos','insumo','matriz','conceptos','nuevoConcepto','proveedores','categorias','mo','trabajos'];
 const CATTABS=[['Conceptos','conceptos'],['Insumos','insumos'],['Bases de datos','bases'],['Proveedores','proveedores'],['Mano de obra','mo'],['Trabajos','trabajos'],['Clasificación FIMA','categorias']];
 function nav(){const r=route(),bId=r.baseId||S.bases[0]?.id;
   const IC={Proyectos:'▤','Catálogos':'◰','Bases de datos':'◫',Insumos:'▭',Matrices:'▥',Conceptos:'◰',Proveedores:'◌','Categorías':'⌗','Mano de obra':'⚒',Trabajos:'⚑',Usuarios:'◉','Configuración':'⚙'};const it=(l,rr,on,cls='')=>{const ic=`<i class="ico${cls?' sico':''}">${IC[l]||'·'}</i>`;return rr?`<button class="navi ${cls} ${on?'on':''}" data-go='${G(rr)}' title="${l}">${ic}${l}</button>`:`<button class="navi off ${cls}" data-go='${G({v:'fima',m:l})}'>${ic}${l}</button>`;};
   let h=`<button class="sbt sbt-rail" data-sbt title="Expandir menú ( [ )" aria-label="Expandir menú">»</button><div class="org"><span class="orgmark">${ORG.slice(0,2)}</span><span><b>${ORG}</b><small>Cambiar organización</small></span><button class="sbt sbt-in" data-sbt title="Plegar menú ( [ )" aria-label="Plegar menú">«</button></div><button class="navi off" data-go='${G({v:'fima',m:'Discover'})}'><i class="ico">◎</i>Discover</button>`;
   h+=`<div class="navsec"><i class="ico">◇</i>Presupuestos <span class="nuevo">nuevo</span></div>`;
-  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='categorias'&&r.v==='categorias')||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo'),'sub'));
+  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='categorias'&&r.v==='categorias')||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo')||(r.v==='insumo'&&v==='insumosorg'),'sub'));
   h+=`<div class="navsec"><i class="ico">◉</i>Organización</div>`+it('Usuarios',{v:'usuarios'},r.v==='usuarios','sub')+it('Configuración',{v:'config'},r.v==='config','sub');
   const me=yo();h+=`<div class="vercomo"><label for="vcomo">Ver como</label><select class="paco-field" id="vcomo" aria-label="Ver como">${USR.lista.filter(u=>u.activo!==false).map(u=>`<option value="${esc(u.id)}" ${u.id===me.id?'selected':''}>${esc(u.nombre)}${u.admin?' · Admin':''}</option>`).join('')}</select><small>${esc(rolTxt())}</small></div>`;
   $('nav.side').innerHTML=h;$('#vcomo').onchange=e=>{setYo(e.target.value);toast('Viendo como '+yo().nombre);render();};
@@ -105,7 +105,7 @@ function baseSel(r){return `<label class="basesel" style="display:flex;align-ite
 function bindBaseSel(r){const s=document.querySelector('#view select[aria-label=Base]');if(s)s.onchange=()=>go({...r,baseId:s.value},true);}
 
 function render(){const r=route();document.body.classList.toggle('pub',r.v==='cot');if(r.v==='cot'){cotPage(r,$('#view'));return;}nav();if(r.v!=='config')CFG_DRAFT=null;if(r.v!=='mo')MO_DRAFT=null;const m=$('#view');
-  const V={categorias,usuarios,config:configView,bases,insumos,insumo,matrices:conceptos,matriz,conceptos,nuevoConcepto,proveedores,proyectos,obra:obraView,proy:proyecto,fima,mo:moView,trabajos:trabajosView};
+  const V={categorias,insumosorg:insumosOrg,usuarios,config:configView,bases,insumos,insumo,matrices:conceptos,matriz,conceptos,nuevoConcepto,proveedores,proyectos,obra:obraView,proy:proyecto,fima,mo:moView,trabajos:trabajosView};
   (V[r.v]||proyecto)(r,m);lock();}
 function rolTxt(){const r=route();if(esAdmin())return 'Admin (organización)';if(r.v==='proy'){const p=proy(r.proyId);return 'En este proyecto: '+(rolP(p)||'sin acceso');}if(r.v==='obra')return 'En este proyecto: '+(rolEn(r.obraId)||'sin acceso');
   const rs=[...new Set(S.obras.map(o=>(o.equipo||{})[yo().id]).filter(Boolean))];return rs.length?rs.join(' / ')+' según proyecto':'Sin proyectos asignados';}
@@ -250,7 +250,7 @@ ${nuevo?`<div class="fld"><label>Precio</label><input class="paco-field" name="p
   bindCat(d,i,b);
   const t=d.querySelector('[name=tipo]'),c=d.querySelector('[name=clave]');if(t&&c){const fix=()=>{if(!c)return;const p=E.PREFIJO[t.value];if(!c.value||/^[0-9%]/.test(c.value))c.value=p+c.value.replace(/^[0-9%]/,'');};t.onchange=()=>{fix();c.placeholder=claveSug(b,E.PREFIJO[t.value],'FAM');};fix();c.placeholder=claveSug(b,E.PREFIJO[t.value],'FAM');}}
 
-function impacto(b,clave,nuevo){const i=E.ins(b,clave);const antes=i.precio;const out={mat:[],proys:[]};
+function impactoPrecio(b,clave,nuevo){const i=E.ins(b,clave);const antes=i.precio;const out={mat:[],proys:[]};
   const afect=E.conceptosAfectados(b,clave);
   const ps=S.proyectos.filter(p=>p.baseId===b.id);
   const before=afect.map(k=>[k,E.pie(E.cdConcepto(b,k),(ps[0]?ps[0].pie:E.pieBase(b))).pu]);
@@ -273,7 +273,7 @@ function actualizarPrecio(b,i,v0,prov0){if(i.mo){toast('El precio viene del cat�
     const ex=i.proveedores.find(x=>x.nombre===prov);if(ex){if(ex.precio!==p){ex.precio=p;ex.fecha=hoy();}ex.actual=true;i.fecha=ex.fecha;}else i.proveedores.push({nombre:prov,precio:p,fecha:hoy(),actual:true});
     S.proyectos.filter(x=>x.baseId===b.id).forEach((x,n)=>{const t=calcP(b,x).total;if(t!==tot0[n]&&!soloLectura(x)){x.historial.unshift({fecha:hoy(),quien:QUIEN,item:i.clave,que:'Precio de insumo recalculado',antes:M(tot0[n]),despues:M(t)});save('proy',x);}});
     await save('base',b);toast('Precio actualizado y recalculado');render();},'Aplicar');
-  const upd=()=>{const v=+d.querySelector('[name=precio]').value;const im=impacto(b,i.clave,v);const df=(a,c)=>{const x=E.r(c-a);return `<span class="${x>0?'pos':x<0?'neg':''}">${x>0?'+':''}${M(x)}</span>`;};
+  const upd=()=>{const v=+d.querySelector('[name=precio]').value;const im=impactoPrecio(b,i.clave,v);const df=(a,c)=>{const x=E.r(c-a);return `<span class="${x>0?'pos':x<0?'neg':''}">${x>0?'+':''}${M(x)}</span>`;};
     d.querySelector('#imp').innerHTML=`<table><tr><th>Matriz / presupuesto</th><th class="num">Antes</th><th class="num">Después</th><th class="num">Dif.</th></tr>${im.mat.map(x=>`<tr><td>${tag(x.clave)} <span class="muted">PU</span></td><td class="num">${M(x.antes)}</td><td class="num">${M(x.despues)}</td><td class="num">${df(x.antes,x.despues)}</td></tr>`).join('')}${im.proys.map(x=>`<tr class="tot"><td>${esc(x.nombre)} · total</td><td class="num">${M(x.antes)}</td><td class="num">${M(x.despues)}</td><td class="num">${df(x.antes,x.despues)}</td></tr>`).join('')||'<tr><td class="muted">No se usa en ningún concepto.</td></tr>'}</table>`;};
   d.querySelector('[name=precio]').oninput=upd;upd();}
 
@@ -512,7 +512,7 @@ function fima(r,m){m.innerHTML=`<div class="crumb">FIMA</div><h1>${esc(r.m||'FIM
 
 function findNode(arr,id,par=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{n,arr,i,par};if(n.hijos){const f=findNode(n.hijos,id,n);if(f)return f;}}return null;}
 function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);return;}const b=baseDe(p);if(r.tab==='paquetes'){go({v:'obra',obraId:p.obraId,tab:'paquetes'},true);return;}const tab=r.tab||'presupuesto';const o=obra(p.obraId)||{clave:'',nombre:''};{const sk='fima-demo:vista-p:'+p.id;if(!sessionStorage.getItem(sk)){sessionStorage.setItem(sk,1);localStorage.setItem(VK,cfgObra(obra(p.obraId)).v.vista);}}if(!rolP(p)){m.innerHTML=`<h1>Sin acceso</h1><p class="note">${esc(QUIEN)} no tiene rol en el proyecto ${esc(o.clave)}. Un Admin lo asigna en la pestaña Equipo.</p>`;return;}if(selP!==p.id){selP=p.id;msel.clear();sel=null;anchor=null;}const ro=soloLectura(p)||!puedeEditarP(p);if(soloLectura(p)&&!p.congelado){congelar(p);save('proy',p,1);}
-  const T=[['presupuesto','Partidas'],['conceptos','Conceptos'],['insumos','Insumos'],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo']];
+  const T=[['presupuesto','Partidas'],['conceptos','Conceptos'],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo']];
   const c=E.calcular(b,p);
   const lockT=[soloLectura(p)?`Presupuesto ${p.estatus.toLowerCase()}: solo lectura. Para cambiarlo, crea una nueva versión.`:!puedeEditarP(p)?`Como ${rolP(p)} ves este presupuesto en solo lectura${rolP(p)==='Revisor'?'; puedes comentar y cambiar el estatus (aprobar/rechazar)':'; puedes exportar a Excel'}.`:'',
     congelado(p)?(()=>{const vivo=E.calcular(efBase(base(p.baseId),p),JSON.parse(JSON.stringify(p))).total,df=E.r(vivo-c.total);return `Precios congelados al aprobar · ${fmtF(p.congelado.fecha)}${Math.abs(df)>=0.005?` · con precios actuales de la base sería ${M(vivo)} (${df>0?'+':''}${M(df)})`:''}`;})():''].filter(Boolean).join('\n');
@@ -953,15 +953,57 @@ const usoCat=(b,c,sb)=>b.insumos.filter(i=>i.cat===c&&(sb==null||i.sub===sb));
 // ---------- Pestañas Conceptos / Insumos dentro del presupuesto (v0.12) ----------
 function tConceptosP(el,p,b,c,r){conceptos({...r,baseId:p.baseId},el);el.querySelectorAll('.crumb,h1,.basesel').forEach(x=>x.remove());}
 function tInsumosP(el,p,b,c,r){insumos({...r,baseId:p.baseId},el);el.querySelectorAll('.crumb,h1,.basesel').forEach(x=>x.remove());}
+
+// ---------- Insumos de la organización (v0.13): una lista por clave sobre todas las bases ----------
+function insOrgMapa(){const m=new Map();for(const b of S.bases)for(const i of b.insumos){if(!m.has(i.clave))m.set(i.clave,[]);m.get(i.clave).push([b,i]);}return m;}
+function insOrgInfo(es){const ps=new Map();es.forEach(([b])=>(usoMapa(b).get(es.find(x=>x[0]===b)[1].clave)||new Set()).forEach(p=>ps.set(p.id,[p,b])));
+  const pr=es.map(([b,i])=>[b,i,E.costo(b,i.clave)]);const cnt={};pr.forEach(x=>cnt[x[2]]=(cnt[x[2]]||0)+[...ps.values()].filter(([p,b])=>b===x[0]).length+1e-3);
+  const modal=+Object.keys(cnt).sort((a,c)=>cnt[c]-cnt[a])[0];const dist=new Set(pr.map(x=>x[2])).size>1;
+  const nDif=dist?([...ps.values()].filter(([p,b])=>pr.find(x=>x[0]===b)[2]!==modal).length||pr.filter(x=>x[2]!==modal).length):0;
+  return {ps:[...ps.values()].map(x=>x[0]),modal,dist,nDif,i:(pr.find(x=>x[2]===modal)||pr[0])[1],b:(pr.find(x=>x[2]===modal)||pr[0])[0]};}
+function insumosOrg(r,m){const f=r.f||'todos',MAP=insOrgMapa();const TN={SUB:'Subcontratos',CAR:'Cargos'};
+  const nT={};MAP.forEach(es=>{const t=E.tipoI(es[0][1]);nT[t]=(nT[t]||0)+1;});
+  const F=[['todos','Todos · '+MAP.size],...['MAT','MO','TRA','HER','EQ','AUX','FLE','SUB','CAR'].map(t=>[t,(TN[t]||E.TIPOS[t])+(nT[t]?' · '+nT[t]:'')])];
+  const QM=E.match(r.q);const all=[...MAP.values()].filter(es=>{const i=es[0][1];return QM(i)&&(f==='todos'||E.tipoI(i)===f);});
+  const LIM=r.all?1e9:300,ord=r.q?E.rank(r.q,all.map(es=>({clave:es[0][1].clave,es}))).map(x=>x.es):all,list=ord.slice(0,LIM);
+  m.innerHTML=`<h1>Insumos</h1><p class="cat-sub">Lista de la organización: cada insumo aparece una vez aunque lo usen varios presupuestos. Un cambio de precio aquí se aplica en todos los presupuestos que lo usan.</p>
+<div class="bar">${lupa(r,'Buscar clave o palabra')}<span class="grow"></span></div>
+<div class="bar">${F.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}${f==='MO'?'<span class="grow"></span><button class="paco-button" id="fsrcalc">⚒ Salarios y FSR</button>':''}</div>
+<div class="card" style="overflow-x:auto"><table class="instab"><tr><th>Clave</th><th>Descripción</th><th>UdM</th><th class="hide-m">Tipo</th><th class="num">Precio</th><th>Usado en</th></tr>
+${list.map(es=>{const x=insOrgInfo(es),i=x.i,b=x.b;const fijo=i.udm==='(%)tr'||(i.receta&&i.receta.length)||i.mo;
+return `<tr class="click" data-pk="${esc(i.clave)}"><td class="n" style="white-space:nowrap">${tag(i.clave)}</td><td>${esc(i.desc)} ${x.dist?`<span class="pill warn" title="Las bases internas tienen precios distintos para esta clave">precio distinto en ${x.nDif} presupuesto${x.nDif===1?'':'s'}</span>`:''}</td><td>${esc(i.udm)}</td><td class="hide-m">${esc(TN[E.tipoI(i)]||E.TIPOS[E.tipoI(i)])}</td><td class="num" style="white-space:nowrap">${i.udm==='(%)tr'?'<span class="muted">% de trabajos</span>':M(x.modal)}<div class="muted" style="font-size:11px">${i.receta&&i.receta.length?'con receta':i.mo?'cuadrilla':fmtF(i.fecha)}</div></td>
+<td class="usado">${x.ps.length?x.ps.map(p=>`<a href="#" class="ulink" data-go='${G({v:'proy',proyId:p.id,tab:'presupuesto'})}'>${esc(presLbl(p))}</a>`).join(', '):'<span class="muted">—</span>'}</td></tr>`;}).join('')||'<tr><td colspan=6 class="muted">Nada con ese filtro.</td></tr>'}</table></div>
+${all.length>list.length?`<div class="bar"><button class="paco-button ghost" id="vermas">Mostrar los ${all.length} resultados</button></div>`:''}<p class="note">${all.length} de ${MAP.size} insumos únicos por clave. Toca un insumo para cambiar su precio en todos los presupuestos.</p>`;
+  m.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>go({...r,f:x.dataset.f},true));bindLupa(r);
+  {const fb=$('#fsrcalc');if(fb)fb.onclick=()=>go({v:'mo'});}const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);
+  m.querySelectorAll('tr[data-pk]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('a'))return;precioOrg(MAP.get(tr.dataset.pk));});}
+function precioOrg(es){const x=insOrgInfo(es),i=x.i;
+  if(i.mo){toast('El precio viene del catálogo de mano de obra (Salarios y FSR)');return;}if(i.receta&&i.receta.length){toast('Precio calculado por receta');go({v:'insumo',baseId:x.b.id,clave:i.clave});return;}if(i.udm==='(%)tr'){toast('Es un % de trabajos');return;}
+  if(!puedeBase()){toast('Tu rol no cambia precios');return;}
+  const d=dialog(`<h2 class="paco-dialog-title">Nuevo precio · ${esc(i.clave)}</h2><p class="note">${esc(i.desc)} · hoy ${M(x.modal)} / ${esc(i.udm)}${x.dist?' · <b>hoy tiene precios distintos: '+es.map(([b,j])=>esc(b.nombre||b.id)+' '+M(j.precio)).join(', ')+'</b>. Al aplicar quedan todos iguales.':''}</p>
+<div class="grid2"><div class="fld"><label>Proveedor</label><input class="paco-field" name="prov" value="${esc(i.proveedores.find(p=>p.actual)?.nombre??'')}"></div>
+<div class="fld"><label>Precio nuevo</label><input class="paco-field" name="precio" type="number" step="0.01" min="0" value="${x.modal}"></div></div>
+<h2 style="font-size:16px">Dónde impacta (${x.ps.length} presupuesto${x.ps.length===1?'':'s'})</h2><div id="imp" class="card"></div>`,async fd=>{
+    const p=+fd.precio;if(!(p>=0))return;const prov=(fd.prov||'').trim()||'Sin proveedor';
+    for(const[b,j]of es){if(j.mo||(j.receta&&j.receta.length))continue;const ps=S.proyectos.filter(y=>y.baseId===b.id),tot0=ps.map(y=>calcP(b,y).total);const ap=j.proveedores.find(y=>y.actual)?.nombre||'—';
+      if(p!==j.precio)audit(b,j.clave,'Precio (Insumos org)',M(j.precio),M(p));if(prov!==ap)audit(b,j.clave,'Proveedor actual',ap,prov);
+      j.precio=p;j.fecha=hoy();j.est=false;j.proveedores.forEach(y=>y.actual=false);const ex=j.proveedores.find(y=>y.nombre===prov);if(ex){ex.precio=p;ex.fecha=hoy();ex.actual=true;}else j.proveedores.push({nombre:prov,precio:p,fecha:hoy(),actual:true});
+      ps.forEach((y,n)=>{const t=calcP(b,y).total;if(t!==tot0[n]&&!soloLectura(y)){y.historial.unshift({fecha:hoy(),quien:QUIEN,item:j.clave,que:'Precio de insumo recalculado (Insumos org)',antes:M(tot0[n]),despues:M(t)});save('proy',y);}});
+      await save('base',b);}
+    toast('Precio aplicado en '+es.length+' base'+(es.length===1?'':'s'));render();},'Aplicar en todos');
+  const upd=()=>{const v=+d.querySelector('[name=precio]').value;const df=(a,c)=>{const y=E.r(c-a);return `<span class="${y>0?'pos':y<0?'neg':''}">${y>0?'+':''}${M(y)}</span>`;};let rows='';
+    for(const[b,j]of es){if(j.mo||(j.receta&&j.receta.length))continue;const im=impactoPrecio(b,j.clave,v);rows+=im.proys.map(y=>`<tr class="tot"><td>${esc(y.nombre)} · total</td><td class="num">${M(y.antes)}</td><td class="num">${M(y.despues)}</td><td class="num">${df(y.antes,y.despues)}</td></tr>`).join('');}
+    d.querySelector('#imp').innerHTML=`<table><tr><th>Presupuesto</th><th class="num">Antes</th><th class="num">Después</th><th class="num">Dif.</th></tr>${rows||'<tr><td colspan=4 class="muted">No se usa en ningún presupuesto.</td></tr>'}</table>`;};
+  d.querySelector('[name=precio]').oninput=upd;upd();}
 // ---------- Catálogos (v0.12, igual que FIMA Control) ----------
 function categorias(r,m){if(isAll(r)||!r.baseId)r={...r,baseId:(proy(S.proyectos.find(p=>p.vigente)?.id)||S.proyectos[0]||{}).baseId||S.bases[0]?.id};const b=base(r.baseId),C=catsOf(b),ed=puedeBase();
-  const tab='cats',fl=r.io==='Ingreso'?'Ingreso':'Egreso',QM=(r.q||'').toLowerCase();
+  const tab='cats',fl='Egreso',QM=(r.q||'').toLowerCase();
   const tipoC=c=>c.io||'Egreso';
   const list=C.filter(c=>tipoC(c)===fl&&(!QM||(c.nombre+' '+c.subs.map(x=>x.nombre).join(' ')).toLowerCase().includes(QM)));
   const PT=[...new Map(S.proyectos.flatMap(p=>(p.arbol||[]).filter(n=>n.tipo==='grupo').map(n=>[n.nombre||n.desc||'',p]))).entries()].filter(([n])=>n&&(!QM||n.toLowerCase().includes(QM)));
   const pen='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   m.innerHTML=`<div class="fc-cat"><div class="cat-h"><div><h1>Catálogos</h1><p class="cat-sub">Define cómo se clasifican las transacciones del proyecto.</p></div></div>
-<div class="fc-bar">${tab==='cats'?`<div class="fc-seg" role="group"><button class="${fl==='Ingreso'?'on':''}" data-io="Ingreso">Ingreso</button><button class="${fl==='Egreso'?'on':''}" data-io="Egreso">Egreso</button></div>`:''}<label class="fc-q"><span aria-hidden="true">⌕</span><input class="paco-field no-lock" id="q" placeholder="${tab==='cats'?'Buscar categoría o subcategoría…':'Buscar partida…'}" value="${esc(r.q||'')}"></label><span class="grow"></span>${tab==='cats'&&ed?`<button class="paco-button" id="cimp">Importar CSV</button><button class="fc-new" id="cnew">+ Nueva categoría</button>`:''}</div>
+<div class="fc-bar"><label class="fc-q"><span aria-hidden="true">⌕</span><input class="paco-field no-lock" id="q" placeholder="${tab==='cats'?'Buscar categoría o subcategoría…':'Buscar partida…'}" value="${esc(r.q||'')}"></label><span class="grow"></span>${tab==='cats'&&ed?`<button class="paco-button" id="cimp">Importar CSV</button><button class="fc-new" id="cnew">+ Nueva categoría</button>`:''}</div>
 ${tab==='cats'?`<div class="fc-list">${list.map(c=>{const op=r.open===c.id;return `<div class="fc-row ${op?'open':''}"><div class="fc-head" data-xo="${c.id}" role="button" tabindex="0" aria-expanded="${op}"><span class="chev">›</span><b>${esc(c.nombre)}</b><span class="fc-pill">${c.subs.length} subcategorías</span><span class="grow"></span>${ed?`<button class="paco-button fc-ed" data-ced="${c.id}">${pen} Editar</button>`:''}</div>${op?`<div class="fc-body">${c.subs.map(x=>`<span class="fc-chip">${esc(x.nombre)}</span>`).join('')||'<span class="muted">Sin subcategorías</span>'}</div>`:''}</div>`;}).join('')||`<p class="muted" style="padding:14px">${QM?'Nada con esa búsqueda.':'Aún no hay categorías de '+fl.toLowerCase()+'.'}</p>`}</div>`
 :`<div class="fc-list">${PT.map(([n,p])=>`<div class="fc-row"><div class="fc-head" data-go='${G({v:'proy',proyId:p.id,tab:'presupuesto'})}' role="button" tabindex="0"><b>${esc(n)}</b><span class="fc-pill">${esc(presLbl(p))}</span></div></div>`).join('')||'<p class="muted" style="padding:14px">Sin partidas.</p>'}</div>`}</div>`;
   m.querySelectorAll('[data-ct]').forEach(x=>x.onclick=()=>go({...r,ct:x.dataset.ct,q:''},true));
@@ -970,14 +1012,14 @@ ${tab==='cats'?`<div class="fc-list">${list.map(c=>{const op=r.open===c.id;retur
   m.querySelectorAll('.fc-head[data-xo]').forEach(x=>{const t=()=>keepScroll(()=>{history.replaceState({r:{...r,open:r.open===x.dataset.xo?null:x.dataset.xo}},'');render();});x.onclick=e=>{if(e.target.closest('button'))return;t();};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}};});
   const done=async t=>{await save('base',b);if(t)toast(t);render();};
   if(!ed)return;
-  $('#cnew').onclick=()=>dialog(`<h2 class="paco-dialog-title">Nueva categoría</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" required></div><div class="fld"><label>Tipo</label><select class="paco-field" name="io"><option ${fl==='Egreso'?'selected':''}>Egreso</option><option ${fl==='Ingreso'?'selected':''}>Ingreso</option></select></div><div class="fld"><label>Subcategorías (una por línea)</label><textarea class="paco-field" name="s" rows="4"></textarea></div>`,async fd=>{const n=(fd.n||'').trim();if(!n)return false;if(C.some(c=>c.nombre===n)){toast('Ya existe');return false;}C.push({id:E.uid(),nombre:n,io:fd.io,subs:(fd.s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({id:E.uid(),nombre:x}))});await done('Categoría creada');},'Crear');
-  $('#cimp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv';inp.onchange=async()=>{const rows=parseCSV(await inp.files[0].text());let n=0;for(const x of rows){const cn=(x[0]||'').trim(),sn=(x[1]||'').trim();if(!cn||/^categor/i.test(cn))continue;let c=C.find(y=>y.nombre===cn);if(!c){c={id:E.uid(),nombre:cn,io:/ingreso/i.test(x[2]||'')?'Ingreso':fl,subs:[]};C.push(c);n++;}if(sn&&!c.subs.some(y=>y.nombre===sn)){c.subs.push({id:E.uid(),nombre:sn});n++;}}await done(n+' agregadas');};inp.click();};
+  $('#cnew').onclick=()=>dialog(`<h2 class="paco-dialog-title">Nueva categoría</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" required></div><div class="fld"><label>Subcategorías (una por línea)</label><textarea class="paco-field" name="s" rows="4"></textarea></div>`,async fd=>{const n=(fd.n||'').trim();if(!n)return false;if(C.some(c=>c.nombre===n)){toast('Ya existe');return false;}C.push({id:E.uid(),nombre:n,io:'Egreso',subs:(fd.s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({id:E.uid(),nombre:x}))});await done('Categoría creada');},'Crear');
+  $('#cimp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv';inp.onchange=async()=>{const rows=parseCSV(await inp.files[0].text());let n=0;for(const x of rows){const cn=(x[0]||'').trim(),sn=(x[1]||'').trim();if(!cn||/^categor/i.test(cn))continue;let c=C.find(y=>y.nombre===cn);if(!c){c={id:E.uid(),nombre:cn,io:'Egreso',subs:[]};C.push(c);n++;}if(sn&&!c.subs.some(y=>y.nombre===sn)){c.subs.push({id:E.uid(),nombre:sn});n++;}}await done(n+' agregadas');};inp.click();};
   m.querySelectorAll('[data-ced]').forEach(x=>x.onclick=()=>{const c=C.find(y=>y.id===x.dataset.ced);if(!c)return;
-    dialog(`<h2 class="paco-dialog-title">Editar ${esc(c.nombre)}</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" value="${esc(c.nombre)}" required></div><div class="fld"><label>Tipo</label><select class="paco-field" name="io"><option ${tipoC(c)==='Egreso'?'selected':''}>Egreso</option><option ${tipoC(c)==='Ingreso'?'selected':''}>Ingreso</option></select></div><div class="fld"><label>Subcategorías (una por línea; renombrar o quitar solo si ningún insumo la usa)</label><textarea class="paco-field" name="s" rows="8">${esc(c.subs.map(y=>y.nombre).join('\n'))}</textarea></div>`,async fd=>{
+    dialog(`<h2 class="paco-dialog-title">Editar ${esc(c.nombre)}</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" value="${esc(c.nombre)}" required></div><div class="fld"><label>Subcategorías (una por línea; renombrar o quitar solo si ningún insumo la usa)</label><textarea class="paco-field" name="s" rows="8">${esc(c.subs.map(y=>y.nombre).join('\n'))}</textarea></div>`,async fd=>{
       const n=(fd.n||'').trim();if(!n)return false;const nuevas=(fd.s||'').split('\n').map(y=>y.trim()).filter(Boolean);
       const quitadas=c.subs.filter(y=>!nuevas.includes(y.nombre));const usadas=quitadas.filter(y=>usoCat(b,c.nombre,y.nombre).length);if(usadas.length){toast('En uso por insumos: '+usadas.map(y=>y.nombre).join(', '));return false;}
       if(n!==c.nombre){if(C.some(y=>y!==c&&y.nombre===n)){toast('Ya existe');return false;}usoCat(b,c.nombre,null).forEach(i=>{audit(b,i.clave,'Categoría',i.cat,n);i.cat=n;});c.nombre=n;}
-      c.io=fd.io;c.subs=nuevas.map(y=>c.subs.find(z=>z.nombre===y)||{id:E.uid(),nombre:y});await done('Guardada');});});}
+      c.subs=nuevas.map(y=>c.subs.find(z=>z.nombre===y)||{id:E.uid(),nombre:y});await done('Guardada');});});}
 
 
 // ---------- UdM nueva desde cualquier select de UdM: se agrega al catálogo de la organización ----------

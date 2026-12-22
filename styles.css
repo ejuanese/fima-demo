@@ -513,3 +513,5 @@ td.usado{font-size:12px;min-width:120px}
 .fc-ed{display:inline-flex;align-items:center;gap:6px}
 .fc-body{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px 38px}
 .fc-chip{background:var(--control-hover-bg,#f1f1ef);border-radius:6px;padding:3px 9px;font-size:12px}
+.fc-head .grow{flex:1}.fc-head .fc-ed{margin-left:auto}
+@media (max-width:760px){.shell.sbc{grid-template-columns:1fr}.tabrow .tabs{max-width:100%}}

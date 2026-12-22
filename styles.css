@@ -573,3 +573,22 @@ tr:hover .cmb,tr.sel .cmb,.cmb:focus-visible{opacity:.8}.cmb.has{opacity:1}.cmb.
 #xg-pres .tog{width:22px;font-size:15px;line-height:1}
 #xg-pres .gname{cursor:pointer}
 #xg-pres .cmb{opacity:.5}#xg-pres .cmb.has{opacity:1}
+
+/* v0.15.1 · toolbar en su propia fila, rampa clara tipo Excel, pills legibles, gutter */
+.tabrow{flex-wrap:wrap;align-items:stretch;gap:0}
+.tabrow .tabs{flex:1 1 100%;border-bottom:1px solid var(--fm-line);overflow-x:auto}
+.tabrow .tbar{flex:1 1 100%;justify-content:flex-start;gap:6px;padding:6px 0;flex-wrap:wrap;row-gap:6px}
+.tabrow .tbar>*{flex:none}
+.tabrow{border-bottom:0}
+:root{--lvl1:#BDBDBD;--lvl2:#D9D9D9;--lvl3:#E1E1E1;--lvl4:#E8E8E8;--lvl5:#EDEDED;--lvl6:#F1F1F1;--lvl7:#F4F4F4;--lvl8:#F7F7F7}
+#xg-pres tr.lv1 td,#xg-pres tr.lv2 td,#xg-pres tr.lv3 td,#xg-pres tr.lv4 td,#xg-pres tr.lv5 td,#xg-pres tr.lv6 td,#xg-pres tr.lv7 td,#xg-pres tr.lv8 td{color:#111}
+#xg-pres tr.lv1 td,#xg-pres tr.lv2 td{font-weight:700}
+#xg-pres tr.grp td{border-bottom:1px solid rgba(0,0,0,.08)}
+#xg-pres tr.grp .muted,#xg-pres tr.grp .pctc{color:#444}
+#xg-pres tr.grp .cmb span{color:#111}
+#xg-pres tr.grp .cnt{background:rgba(255,255,255,.75);color:#333;border:1px solid rgba(0,0,0,.15);border-radius:99px;padding:0 8px;font-size:11px;font-weight:500;margin-left:8px;display:inline-block;line-height:16px;vertical-align:1px}
+#xg-pres td.ckc{padding:4px 6px 0 8px;display:table-cell}
+#xg-pres td.ckc .og,#xg-pres td.ckc .og0{margin-right:10px}
+#xg-pres .og{width:18px;height:18px;font:700 13px/15px system-ui;border-color:rgba(0,0,0,.45);color:#222}
+#xg-pres .og0{width:18px}
+#xg-pres td.ckc .ck{vertical-align:middle;margin:0}

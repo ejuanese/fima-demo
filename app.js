@@ -710,7 +710,7 @@ window.startApp=async t=>{trick=t;const se=t.sendEvent.bind(t);t.sendEvent=(n,d)
 // ---------- rejilla tipo Excel ----------
 const n2=v=>(v<0?'−':'')+Math.abs(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const CWK=CLIPK.replace('clip','colw')+':';
-const GDEF={pres:[46,84,140,360,64,104,116,128,78],exp:[150,380,64,110,116,130]};
+const GDEF={pres:[62,84,140,360,64,104,116,128,78],exp:[150,380,64,110,116,130]};
 const GFLEX={pres:3,exp:1},GMIN={pres:{8:70}};
 const GDEFM={pres:[40,64,90,124,52,92,104,116,66],exp:[104,190,52,96,100,116]};
 const GSTK={pres:4,exp:2};

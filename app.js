@@ -84,7 +84,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 const G=r=>esc(JSON.stringify(r));
 
 const ORG='Constructora Ejemplo',SEEDNAME='de ejemplo';
-const SUB=[['Proyectos','proyectos'],['Catálogos','categorias'],['Insumos','insumosorg']];
+const SUB=[['Proyectos','proyectos'],['Categorías','categorias'],['Insumos','insumosorg']];
 const CATV=['bases','insumos','insumo','matriz','conceptos','nuevoConcepto','proveedores','categorias','mo','trabajos'];
 const CATTABS=[['Conceptos','conceptos'],['Insumos','insumos'],['Bases de datos','bases'],['Proveedores','proveedores'],['Mano de obra','mo'],['Trabajos','trabajos'],['Clasificación FIMA','categorias']];
 function nav(){const r=route(),bId=r.baseId||S.bases[0]?.id;
@@ -1002,7 +1002,7 @@ function categorias(r,m){if(isAll(r)||!r.baseId)r={...r,baseId:(proy(S.proyectos
   const list=C.filter(c=>tipoC(c)===fl&&(!QM||(c.nombre+' '+c.subs.map(x=>x.nombre).join(' ')).toLowerCase().includes(QM)));
   const PT=[...new Map(S.proyectos.flatMap(p=>(p.arbol||[]).filter(n=>n.tipo==='grupo').map(n=>[n.nombre||n.desc||'',p]))).entries()].filter(([n])=>n&&(!QM||n.toLowerCase().includes(QM)));
   const pen='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-  m.innerHTML=`<div class="fc-cat"><div class="cat-h"><div><h1>Catálogos</h1><p class="cat-sub">Define cómo se clasifican las transacciones del proyecto.</p></div></div>
+  m.innerHTML=`<div class="fc-cat"><div class="cat-h"><div><h1>Categorías</h1><p class="cat-sub">Define cómo se clasifican las transacciones del proyecto.</p></div></div>
 <div class="fc-bar"><label class="fc-q"><span aria-hidden="true">⌕</span><input class="paco-field no-lock" id="q" placeholder="${tab==='cats'?'Buscar categoría o subcategoría…':'Buscar partida…'}" value="${esc(r.q||'')}"></label><span class="grow"></span>${tab==='cats'&&ed?`<button class="paco-button" id="cimp">Importar CSV</button><button class="fc-new" id="cnew">+ Nueva categoría</button>`:''}</div>
 ${tab==='cats'?`<div class="fc-list">${list.map(c=>{const op=r.open===c.id;return `<div class="fc-row ${op?'open':''}"><div class="fc-head" data-xo="${c.id}" role="button" tabindex="0" aria-expanded="${op}"><span class="chev">›</span><b>${esc(c.nombre)}</b><span class="fc-pill">${c.subs.length} subcategorías</span><span class="grow"></span>${ed?`<button class="paco-button fc-ed" data-ced="${c.id}">${pen} Editar</button>`:''}</div>${op?`<div class="fc-body">${c.subs.map(x=>`<span class="fc-chip">${esc(x.nombre)}</span>`).join('')||'<span class="muted">Sin subcategorías</span>'}</div>`:''}</div>`;}).join('')||`<p class="muted" style="padding:14px">${QM?'Nada con esa búsqueda.':'Aún no hay categorías de '+fl.toLowerCase()+'.'}</p>`}</div>`
 :`<div class="fc-list">${PT.map(([n,p])=>`<div class="fc-row"><div class="fc-head" data-go='${G({v:'proy',proyId:p.id,tab:'presupuesto'})}' role="button" tabindex="0"><b>${esc(n)}</b><span class="fc-pill">${esc(presLbl(p))}</span></div></div>`).join('')||'<p class="muted" style="padding:14px">Sin partidas.</p>'}</div>`}</div>`;

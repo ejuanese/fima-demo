@@ -95,6 +95,12 @@ window.buildSeed=function(E){ // E = engine
       g('ESCALERA',[k('5-DEMO-ESC',1)]),
       g('ACABADOS',[k('5IMPER-004',46.95),k('5KIMP-BS01',37.66),k('5APLAN-001',37.66),k('5SELL-001',37.66)]),
       g('LOUVER',[k('5CAN-P01',1)])]};
+  // CMT-DEMO: comentarios de ejemplo
+  {const fnd=(ns,f)=>{for(const n of ns){if(f(n))return n;const r=n.hijos&&fnd(n.hijos,f);if(r)return r;}return null;};
+   const mu=fnd(proy.arbol,n=>n.tipo==='grupo'&&n.nombre==='Muros'),im=fnd(proy.arbol,n=>n.tipo==='concepto'&&n.clave==='5IMPER-004');
+   proy.comentarios=[...(proy.comentarios||[]),{fecha:'2026-12-11',quien:'Roberto Vega',rol:'Revisor',texto:'Antes de aprobar, confirmemos el pie de precio con dirección.'},
+    ...(mu?[{ref:{tipo:'partida',id:mu.id},fecha:'2026-12-12',quien:'Roberto Vega',rol:'Revisor',texto:'¿Los castillos ya incluyen la cimbra? Revisar cantidades contra planos.'}]:[]),
+    ...(im?[{ref:{tipo:'concepto',id:im.id},fecha:'2026-12-13',quien:'Mariana Ruiz',rol:'Presupuestador',texto:'Precio de impermeabilizante actualizado con la cotización nueva.',resuelto:true,resueltoPor:'Roberto Vega',resueltoFecha:'2026-12-14'}]:[])];}
   return {bases:[base],obras:[obra],proyectos:[proy]};
 };
 })();

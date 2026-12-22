@@ -515,3 +515,13 @@ td.usado{font-size:12px;min-width:120px}
 .fc-chip{background:var(--control-hover-bg,#f1f1ef);border-radius:6px;padding:3px 9px;font-size:12px}
 .fc-head .grow{flex:1}.fc-head .fc-ed{margin-left:auto}
 @media (max-width:760px){.shell.sbc{grid-template-columns:1fr}.tabrow .tabs{max-width:100%}}
+/* comentarios */
+.cmb{border:0;background:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0;line-height:1;border-radius:6px;vertical-align:middle}
+tr:hover .cmb,tr.sel .cmb,.cmb:focus-visible{opacity:.55}.cmb.has{opacity:1}.cmb.done{opacity:.5;filter:grayscale(1)}
+.cmb span{font-size:11px;font-weight:600;margin-left:2px;color:var(--fm-muted,#555)}.cmb:hover{background:rgba(0,0,0,.06);opacity:1}
+@media (hover:none){.cmb{opacity:.45}}
+.cmt .cmh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cmt .cmh .grow{flex:1}.cmt .cmtx{white-space:pre-wrap;margin-top:3px}
+.cmt.res .cmtx{color:var(--fm-muted,#777);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.cres{font-size:12px;color:var(--fm-muted,#666);display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.cmtw .cfil{margin:12px 0 4px}.cjump{font-size:13px}
+.chilo .bar{display:flex;gap:8px;align-items:flex-start}

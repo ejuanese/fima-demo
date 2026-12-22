@@ -84,19 +84,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 const G=r=>esc(JSON.stringify(r));
 
 const ORG='Constructora Ejemplo',SEEDNAME='de ejemplo';
-const SUB=[['Proyectos','proyectos'],['Catálogos','conceptos']];
+const SUB=[['Proyectos','proyectos'],['Catálogos','categorias']];
 const CATV=['bases','insumos','insumo','matriz','conceptos','nuevoConcepto','proveedores','categorias','mo','trabajos'];
 const CATTABS=[['Conceptos','conceptos'],['Insumos','insumos'],['Bases de datos','bases'],['Proveedores','proveedores'],['Mano de obra','mo'],['Trabajos','trabajos'],['Clasificación FIMA','categorias']];
 function nav(){const r=route(),bId=r.baseId||S.bases[0]?.id;
   const IC={Proyectos:'▤','Catálogos':'◰','Bases de datos':'◫',Insumos:'▭',Matrices:'▥',Conceptos:'◰',Proveedores:'◌','Categorías':'⌗','Mano de obra':'⚒',Trabajos:'⚑',Usuarios:'◉','Configuración':'⚙'};const it=(l,rr,on,cls='')=>{const ic=`<i class="ico${cls?' sico':''}">${IC[l]||'·'}</i>`;return rr?`<button class="navi ${cls} ${on?'on':''}" data-go='${G(rr)}' title="${l}">${ic}${l}</button>`:`<button class="navi off ${cls}" data-go='${G({v:'fima',m:l})}'>${ic}${l}</button>`;};
   let h=`<button class="sbt sbt-rail" data-sbt title="Expandir menú ( [ )" aria-label="Expandir menú">»</button><div class="org"><span class="orgmark">${ORG.slice(0,2)}</span><span><b>${ORG}</b><small>Cambiar organización</small></span><button class="sbt sbt-in" data-sbt title="Plegar menú ( [ )" aria-label="Plegar menú">«</button></div><button class="navi off" data-go='${G({v:'fima',m:'Discover'})}'><i class="ico">◎</i>Discover</button>`;
   h+=`<div class="navsec"><i class="ico">◇</i>Presupuestos <span class="nuevo">nuevo</span></div>`;
-  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='conceptos'&&CATV.includes(r.v))||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo'),'sub'));
+  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='categorias'&&r.v==='categorias')||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo'),'sub'));
   h+=`<div class="navsec"><i class="ico">◉</i>Organización</div>`+it('Usuarios',{v:'usuarios'},r.v==='usuarios','sub')+it('Configuración',{v:'config'},r.v==='config','sub');
   const me=yo();h+=`<div class="vercomo"><label for="vcomo">Ver como</label><select class="paco-field" id="vcomo" aria-label="Ver como">${USR.lista.filter(u=>u.activo!==false).map(u=>`<option value="${esc(u.id)}" ${u.id===me.id?'selected':''}>${esc(u.nombre)}${u.admin?' · Admin':''}</option>`).join('')}</select><small>${esc(rolTxt())}</small></div>`;
   $('nav.side').innerHTML=h;$('#vcomo').onchange=e=>{setYo(e.target.value);toast('Viendo como '+yo().nombre);render();};
   const opts=[...SUB.map(([l,v])=>[l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId}]),['Usuarios',{v:'usuarios'}],['Configuración',{v:'config'}]];
-  $('.mobnav').innerHTML=`<select class="paco-field" aria-label="Sección">${opts.map(([l,rr])=>`<option value='${G(rr)}' ${rr.v===r.v||(rr.v==='conceptos'&&CATV.includes(r.v))?'selected':''}>${l}</option>`).join('')}</select>`;
+  $('.mobnav').innerHTML=`<select class="paco-field" aria-label="Sección">${opts.map(([l,rr])=>`<option value='${G(rr)}' ${rr.v===r.v||false?'selected':''}>${l}</option>`).join('')}</select>`;
   $('.mobnav select').onchange=e=>go(JSON.parse(e.target.value));}
 const TODAS='*',isAll=r=>r.baseId===TODAS,bs=r=>isAll(r)?S.bases:[base(r.baseId)];
 const bcol=(r,b)=>isAll(r)?`<td><span class="pill">${esc(b.nombre)}</span></td>`:'',bth=r=>isAll(r)?'<th>Base</th>':'';
@@ -106,7 +106,7 @@ function bindBaseSel(r){const s=document.querySelector('#view select[aria-label=
 
 function render(){const r=route();document.body.classList.toggle('pub',r.v==='cot');if(r.v==='cot'){cotPage(r,$('#view'));return;}nav();if(r.v!=='config')CFG_DRAFT=null;if(r.v!=='mo')MO_DRAFT=null;const m=$('#view');
   const V={categorias,usuarios,config:configView,bases,insumos,insumo,matrices:conceptos,matriz,conceptos,nuevoConcepto,proveedores,proyectos,obra:obraView,proy:proyecto,fima,mo:moView,trabajos:trabajosView};
-  (V[r.v]||proyecto)(r,m);if(CATV.includes(r.v)&&!['insumo','matriz','nuevoConcepto'].includes(route().v))catWrap(route(),m);lock();}
+  (V[r.v]||proyecto)(r,m);lock();}
 function rolTxt(){const r=route();if(esAdmin())return 'Admin (organización)';if(r.v==='proy'){const p=proy(r.proyId);return 'En este proyecto: '+(rolP(p)||'sin acceso');}if(r.v==='obra')return 'En este proyecto: '+(rolEn(r.obraId)||'sin acceso');
   const rs=[...new Set(S.obras.map(o=>(o.equipo||{})[yo().id]).filter(Boolean))];return rs.length?rs.join(' / ')+' según proyecto':'Sin proyectos asignados';}
 // oculta/inhabilita controles de edición según el rol (el backend también lo valida)
@@ -208,15 +208,15 @@ const alts=i=>i.proveedores.filter(p=>!p.actual);
 const difP=(i,q)=>i.precio?(q.precio-i.precio)/i.precio*100:0;
 function cotCell(i,q){const d=difP(i,q);return `<div style="font-size:12px">${esc(q.nombre)}</div><b>${M(q.precio)}</b> <span class="${d<0?'neg':d>0?'pos':'muted'}" style="font-size:12px">${d>0?'+':''}${d.toFixed(1)}%</span>`;}
 const provCat=b=>[...new Set(S.bases.flatMap(x=>x.insumos.flatMap(y=>y.proveedores.map(p=>p.nombre))))].sort();
-function insumos(r,m){const b=base(r.baseId);const f=r.f||'todos',q=(r.q||'').toLowerCase();
+function insumos(r,m){const b=base(r.baseId);const PR=r.v==='proy';const f=r.f||(PR?'MAT':'todos'),q=(r.q||'').toLowerCase();
   const nT={};bs(r).forEach(b=>b.insumos.forEach(i=>{const t=E.tipoI(i);nT[t]=(nT[t]||0)+1;}));const nCand=bs(r).reduce((s,b)=>s+E.candTrab(b).length,0);
-  const F=[['todos','Todos'],...E.TIPOS_INS.map(t=>[t,E.TIPOS[t]+(nT[t]?' · '+nT[t]:'')]),...(nCand?[['candtra','¿Trabajos? · '+nCand]]:[]),['sincat','Sin categoría'],['sinprov','Sin proveedor'],['viejo','Precio de más de '+CFG.diasViejo+' días']];
+  const TN={SUB:'Subcontratos',CAR:'Cargos'};const F=PR?[...['MAT','MO','TRA','HER','EQ','AUX','FLE','SUB','CAR'].map(t=>[t,(TN[t]||E.TIPOS[t])+(nT[t]?' · '+nT[t]:'')]),['todos','Todos']]:[['todos','Todos'],...E.TIPOS_INS.map(t=>[t,E.TIPOS[t]+(nT[t]?' · '+nT[t]:'')]),...(nCand?[['candtra','¿Trabajos? · '+nCand]]:[]),['sincat','Sin categoría'],['sinprov','Sin proveedor'],['viejo','Precio de más de '+CFG.diasViejo+' días']];
   const fc=r.fc||'';const QM=E.match(r.q),cand=new Set(bs(r).flatMap(b=>E.candTrab(b)));const ok=i=>{if(fc&&!((i.cat||'')+' › '+(i.sub||'')).startsWith(fc))return false;if(!QM(i))return false;const t=E.tipoI(i);if(f==='candtra')return cand.has(i);
     if(f==='todos')return true;if(f==='sincat')return !i.cat||!i.sub||i.cat==='Por asignar';if(f==='sinprov')return !i.proveedores.some(p=>p.actual&&p.nombre!=='Lista de precios 2026');if(f==='viejo')return dias(i.fecha)>CFG.diasViejo;return t===f;};
   const all=bs(r).flatMap(b=>b.insumos.filter(ok).map(i=>[b,i])),LIM=r.all?1e9:300,list=(r.q?E.rank(r.q,all.map(([b,i])=>({clave:i.clave,b,i}))).map(x=>[x.b,x.i]):all).slice(0,LIM),tot=bs(r).reduce((s,b)=>s+b.insumos.length,0);
   m.innerHTML=`<div class="crumb">${crumbB(r)} › Insumos</div><h1>Insumos</h1>
 <div class="bar">${baseSel(r)}${lupa(r,'Buscar clave o palabra')}<select class="paco-field no-lock" id="fcat" aria-label="Categoría" style="max-width:260px"><option value="">Todas las categorías</option>${catsOf(bs(r)[0]).map(c=>`<option value="${esc(c.nombre)} › " ${fc===c.nombre+' › '?'selected':''}>${esc(c.nombre)}</option>${c.subs.map(sb=>`<option value="${esc(c.nombre+' › '+sb.nombre)}" ${fc===c.nombre+' › '+sb.nombre?'selected':''}>&nbsp;&nbsp;${esc(sb.nombre)}</option>`).join('')}`).join('')}</select><span class="grow"></span><button class="paco-button primary" id="ni">+ Insumo</button></div>
-<div class="bar">${F.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
+<div class="bar">${F.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}${PR&&f==='MO'?'<span class="grow"></span><button class="paco-button" id="fsrcalc">⚒ Salarios y FSR</button>':''}</div>
 <div class="card" style="overflow-x:auto"><table class="instab"><tr>${bth(r)}<th>Clave</th><th>Descripción</th><th>UdM</th><th class="hide-m">Categoría › Sub</th><th>Proveedor actual</th><th class="num">Precio</th><th>Cotización 2</th><th>Cotización 3</th><th>Usado en</th><th class="hide-m">Último cambio</th></tr>
 ${list.map(([b,i])=>{const pa=i.proveedores.find(p=>p.actual);const h=(b.historial[i.clave]||[])[0];const rec=i.receta&&i.receta.length;
 return `<tr class="click" data-go="${G({v:'insumo',baseId:b.id,clave:i.clave})}">${bcol(r,b)}<td class="n" style="white-space:nowrap">${tag(i.clave)}</td><td>${esc(i.desc)} ${i.est?'<span class="pill warn" title="Precio estimado, no viene en el texto del APU">est.</span>':''}</td><td>${esc(i.udm)}</td><td class="hide-m">${i.cat?esc(i.cat)+' › '+esc(i.sub):'<span class="pill warn">Sin categoría</span>'}</td>
@@ -225,7 +225,7 @@ return `<tr class="click" data-go="${G({v:'insumo',baseId:b.id,clave:i.clave})}"
 ${all.length>list.length?`<div class="bar"><button class="paco-button ghost" id="vermas">Mostrar los ${all.length} resultados</button><span class="muted">Se muestran ${list.length}; afina la búsqueda para encontrar más rápido.</span></div>`:''}${f==='candtra'?'<p class="note">Insumos de mano de obra con precio por m2, mL, m3… y sin cuadrilla vinculada. En Opus serían <b>Trabajos</b> (destajo). No se convierten solos: abre cada uno y cambia su tipo si aplica.</p>':''}<p class="note">${all.length} de ${tot} insumos${isAll(r)?' en '+S.bases.length+' bases':''}. "est." = precio estimado para el prototipo; el texto del APU no lo trae.</p>`;
   bindBaseSel(r);{const fs=$('#fcat');if(fs)fs.onchange=()=>go({...r,fc:fs.value},true);}m.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>go({...r,f:x.dataset.f},true));
   bindLupa(r);
-  $('#ni').onclick=()=>editInsumo(b,null);const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);}
+  $('#ni').onclick=()=>editInsumo(b,null);{const fb=$('#fsrcalc');if(fb)fb.onclick=()=>go({v:'mo'});}const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);}
 
 function catFields(i,b){return `<div class="grid2"><div class="fld"><label>Categoría FIMA</label><select class="paco-field" name="cat">${['',...catsOf(b).map(c=>c.nombre)].map(c=>`<option ${c===(i.cat||'')?'selected':''}>${c}</option>`).join('')}</select></div>
 <div class="fld"><label>Subcategoría</label><select class="paco-field" name="sub"></select></div></div>`;}
@@ -429,8 +429,8 @@ function obraView(r,m){const o=obra(r.obraId);if(!o||!veObra(o)){go({v:'proyecto
   if(tab==='config'){obraConfig(o,m,head);bindHead();return;}
   if(tab==='paquetes'){obraPaq(o,m,head,r);bindHead();return;}
   m.innerHTML=head+`<div class="bar"><b>Presupuestos</b><span class="grow"></span><button class="paco-button primary" id="npr">+ Presupuesto</button></div>
-<div class="card"><table><tr><th>Versión</th><th>Estatus</th><th class="num">Total sin IVA</th><th class="hide-m">Fecha</th><th class="hide-m">Base</th><th></th></tr>
-${ps.map(p=>{const b=base(p.baseId);return `<tr class="click" data-go="${G({v:'proy',proyId:p.id,tab:'presupuesto'})}"><td><b>${esc(p.version)}</b>${p.vigente?' <span class="pill">Vigente</span>':''}<div class="muted" style="font-size:12px">${esc(p.nombre)}</div></td><td>${pillE(p.estatus)}</td><td class="num">${M(calcP(b,p).total)}</td><td class="hide-m">${fmtF(p.fecha)}</td><td class="hide-m">${esc(b.nombre)}</td><td class="num">${p.vigente?'':`<button class="paco-button ghost" data-vig="${p.id}">Marcar vigente</button>`}</td></tr>`;}).join('')||'<tr><td colspan=6 class="muted">Este proyecto aún no tiene presupuestos.</td></tr>'}</table></div>
+<div class="card"><table><tr><th>Versión</th><th>Estatus</th><th class="num">Total sin IVA</th><th class="hide-m">Fecha</th><th></th></tr>
+${ps.map(p=>{const b=base(p.baseId);return `<tr class="click" data-go="${G({v:'proy',proyId:p.id,tab:'presupuesto'})}"><td><b>${esc(p.version)}</b>${p.vigente?' <span class="pill">Vigente</span>':''}<div class="muted" style="font-size:12px">${esc(p.nombre)}</div></td><td>${pillE(p.estatus)}</td><td class="num">${M(calcP(b,p).total)}</td><td class="hide-m">${fmtF(p.fecha)}</td><td class="num">${p.vigente?'':`<button class="paco-button ghost" data-vig="${p.id}">Marcar vigente</button>`}</td></tr>`;}).join('')||'<tr><td colspan=5 class="muted">Este proyecto aún no tiene presupuestos.</td></tr>'}</table></div>
 <p class="note">Solo un presupuesto por proyecto es el vigente; es el que cuenta en la lista de proyectos.</p>`;
   m.querySelectorAll('[data-vig]').forEach(x=>x.onclick=async e=>{e.stopPropagation();await marcarVigente(proy(x.dataset.vig));render();});
   bindHead();
@@ -453,8 +453,8 @@ function obraConfig(o,m,head){const ed=['Admin','Presupuestador'].includes(rolEn
 <section class="card cfgs"><h3>Impuestos</h3><p class="muted">IVA que se suma al total de los presupuestos de este proyecto (p. ej. 8% en zona fronteriza).</p>
 <table class="cfgt"><tr><th></th><th class="num">Proyecto</th><th class="num">Organización</th><th></th></tr>${fila('iva','IVA')}</table></section>
 ${moObraSection(o,ed)}
-<section class="card cfgs"><h3>Base de datos y vista</h3><p class="muted">De aquí salen conceptos y PU de los presupuestos nuevos.</p>
-<table class="cfgt"><tr><td>Base de datos por omisión</td><td><select class="paco-field" id="pc-base" ${dis}>${S.bases.map(b=>`<option value="${b.id}" ${b.id===v.baseId?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></td><td>${her('baseId')}</td></tr>
+<section class="card cfgs"><h3>Vista</h3>
+<table class="cfgt"><tr hidden><td>Datos por omisión</td><td><select class="paco-field" id="pc-base" ${dis}>${S.bases.map(b=>`<option value="${b.id}" ${b.id===v.baseId?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></td><td>${her('baseId')}</td></tr>
 <tr><td>Vista de precios al abrir</td><td><select class="paco-field" id="pc-vista" ${dis}><option value="sc" ${v.vista==='sc'?'selected':''}>Con sobrecosto (SC)</option><option value="cd" ${v.vista==='cd'?'selected':''}>Costo directo (CD)</option></select></td><td>${her('vista')}</td></tr></table></section>
 </div>
 ${ps.length?`<p class="note">${dist.length?`${dist.length} presupuesto${dist.length>1?'s':''} editable${dist.length>1?'s':''} con un pie de precio distinto al del proyecto (${dist.map(p=>esc(p.version)).join(', ')}).${ed?' <button class="paco-button ghost sm" id="pc-apl">Aplicar a esos presupuestos</button>':''}`:'Los presupuestos editables del proyecto usan este pie de precio.'} Los aprobados o contratados no cambian.</p>`:`<p class="note">Este proyecto aún no tiene presupuestos; el primero que crees tomará estos valores.</p>`}
@@ -475,11 +475,11 @@ function duplicarPres(src,o,version,baseId){const c=JSON.parse(JSON.stringify(sr
 function nuevoPresupuesto(o,desde){const ps=S.proyectos;const v0=fmtF(hoy());
   const d=dialog(`<h2 class="paco-dialog-title">Nuevo presupuesto · ${esc(o.clave)}</h2>
 <div class="fld"><label>Versión</label><input class="paco-field" name="version" required value="${esc(v0)}"></div>
-<div class="fld"><label>Empezar</label><select class="paco-field" name="origen"><option value="">En blanco</option>${ps.map(p=>`<option value="${p.id}" ${desde&&desde.id===p.id?'selected':''}>Duplicar ${esc(obra(p.obraId)?.clave||'')} · ${esc(p.version)} (${esc(p.estatus)})</option>`).join('')}</select></div>
-<div class="fld"><label>Base de datos (de aquí salen conceptos y PU)</label><select class="paco-field" name="baseId">${S.bases.map(b=>`<option value="${b.id}" ${b.id===cfgObra(o).v.baseId?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></div>
-<p class="note">En blanco toma el pie de precio de la configuración del proyecto (FSC ${E.fsc(cfgObra(o).v.pie).toFixed(4)}, IVA ${cfgObra(o).v.iva}%). Duplicar copia partidas, cantidades y pie de precio. Queda en Borrador.</p>`,async fd=>{
+<div class="fld"><label>Empezar</label><select class="paco-field" name="origen"><option value="">En blanco</option>${ps.map(p=>`<option value="${p.id}" ${desde&&desde.id===p.id?'selected':''}>Copiar de ${esc(obra(p.obraId)?.clave||'')} · ${esc(p.version)} (${esc(p.estatus)})</option>`).join('')}</select></div>
+<div class="fld" hidden><label>Datos</label><select class="paco-field" name="baseId">${S.bases.map(b=>`<option value="${b.id}" ${b.id===cfgObra(o).v.baseId?'selected':''}>${esc(b.nombre)}</option>`).join('')}</select></div>
+<p class="note">En blanco toma el pie de precio de la configuración del proyecto (FSC ${E.fsc(cfgObra(o).v.pie).toFixed(4)}, IVA ${cfgObra(o).v.iva}%). Copiar trae partidas, conceptos, insumos, cantidades y pie de precio del presupuesto elegido; lo que edites aquí no cambia el original. Queda en Borrador.</p>`,async fd=>{
     const version=(fd.version||'').trim()||v0;let p;
-    if(fd.origen){p=duplicarPres(proy(fd.origen),o,version,fd.baseId);}
+    if(fd.origen){const sp=proy(fd.origen),ob=base(sp.baseId);const nb=JSON.parse(JSON.stringify(ob));nb.id=E.uid();nb.nombre='Datos de '+o.clave+' · '+version;nb.nota='copiados de '+(obra(sp.obraId)?.clave||'')+' · '+sp.version+' el '+fmtF(hoy());nb.orden=S.bases.length;nb.creado={quien:QUIEN,fecha:hoy()};S.bases.push(nb);await save('base',nb);p=duplicarPres(sp,o,version,nb.id);}
     else p={id:E.uid(),obraId:o.id,nombre:o.clave+' · '+o.nombre+' · '+version,baseId:fd.baseId,version,estatus:'Borrador',vigente:false,fecha:hoy(),pie:pieProyecto(o,base(fd.baseId)),historial:[],arbol:[],creado:{quien:QUIEN,fecha:hoy(),nota:'En blanco'}};
     if(!S.proyectos.some(x=>x.obraId===o.id))p.vigente=true;
     S.proyectos.push(p);await save('proy',p);go({v:'proy',proyId:p.id,tab:'presupuesto'});},'Crear');
@@ -512,7 +512,7 @@ function fima(r,m){m.innerHTML=`<div class="crumb">FIMA</div><h1>${esc(r.m||'FIM
 
 function findNode(arr,id,par=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{n,arr,i,par};if(n.hijos){const f=findNode(n.hijos,id,n);if(f)return f;}}return null;}
 function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);return;}const b=baseDe(p);if(r.tab==='paquetes'){go({v:'obra',obraId:p.obraId,tab:'paquetes'},true);return;}const tab=r.tab||'presupuesto';const o=obra(p.obraId)||{clave:'',nombre:''};{const sk='fima-demo:vista-p:'+p.id;if(!sessionStorage.getItem(sk)){sessionStorage.setItem(sk,1);localStorage.setItem(VK,cfgObra(obra(p.obraId)).v.vista);}}if(!rolP(p)){m.innerHTML=`<h1>Sin acceso</h1><p class="note">${esc(QUIEN)} no tiene rol en el proyecto ${esc(o.clave)}. Un Admin lo asigna en la pestaña Equipo.</p>`;return;}if(selP!==p.id){selP=p.id;msel.clear();sel=null;anchor=null;}const ro=soloLectura(p)||!puedeEditarP(p);if(soloLectura(p)&&!p.congelado){congelar(p);save('proy',p,1);}
-  const T=[['presupuesto','Presupuesto'],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo']];
+  const T=[['presupuesto','Partidas'],['conceptos','Conceptos'],['insumos','Insumos'],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo']];
   const c=E.calcular(b,p);
   const lockT=[soloLectura(p)?`Presupuesto ${p.estatus.toLowerCase()}: solo lectura. Para cambiarlo, crea una nueva versión.`:!puedeEditarP(p)?`Como ${rolP(p)} ves este presupuesto en solo lectura${rolP(p)==='Revisor'?'; puedes comentar y cambiar el estatus (aprobar/rechazar)':'; puedes exportar a Excel'}.`:'',
     congelado(p)?(()=>{const vivo=E.calcular(efBase(base(p.baseId),p),JSON.parse(JSON.stringify(p))).total,df=E.r(vivo-c.total);return `Precios congelados al aprobar · ${fmtF(p.congelado.fecha)}${Math.abs(df)>=0.005?` · con precios actuales de la base sería ${M(vivo)} (${df>0?'+':''}${M(df)})`:''}`;})():''].filter(Boolean).join('\n');
@@ -522,7 +522,7 @@ function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);re
 <span class="grow"></span><span class="tots"><span>Sin IVA <b id="ktot">${M(c.total)}</b></span><span>IVA ${p.pie.iva}% <b>${M(c.iva)}</b></span><span>Total <b>${M(c.conIva)}</b></span><span title="Base: ${esc(b.nombre)}">FSC <b>${E.fsc(p.pie).toFixed(4)}</b></span></span><span class="pill">${esc(rolP(p))}</span>${soloLectura(p)&&puedeEditarP(p)?'<button class="paco-button primary sm" id="nv">Crear nueva versión</button>':''}</div>
 <div class="tabrow"><div class="tabs">${T.map(([k,l])=>`<button class="${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="tbar" class="tbar"></div></div><div id="tab"></div>`;
   m.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>go({v:r.v,proyId:p.id,tab:x.dataset.t},true));
-  ({presupuesto:tPres,pie:tPie,explosion:tExp,reportes:tRep,historial:tHist,equipo:tEquipo})[tab]($('#tab'),p,b,c,r);fitGrid();
+  ({presupuesto:tPres,conceptos:tConceptosP,insumos:tInsumosP,pie:tPie,explosion:tExp,reportes:tRep,historial:tHist,equipo:tEquipo})[tab]($('#tab'),p,b,c,r);fitGrid();
   $('#est').onchange=async e=>{const a=p.estatus,n=e.target.value;if(a===n)return;if(!estPermitido(p,n)){toast('Solo el Revisor del proyecto o un Admin puede aprobar');e.target.value=a;return;}logP(p,'Presupuesto','Estatus',a,n);p.estatus=n;if(soloLectura(p)&&!p.congelado){congelar(p);logP(p,'Presupuesto','Precios congelados','—',M(p.congelado.total));}else if(!soloLectura(p)&&p.congelado){delete p.congelado;logP(p,'Presupuesto','Precios congelados','sí','no (vuelve a la base)');}await save('proy',p);toast('Estatus: '+n);render();};
   const mk=$('#mkv');if(mk)mk.onclick=async()=>{await marcarVigente(p);render();};
   const nv=$('#nv');if(nv)nv.onclick=()=>nuevoPresupuesto(o,p);
@@ -850,7 +850,7 @@ function vistaPreviaOpus(r){const {base:b,obra:o,proy:p,resumen:x}=r;
   const fila=(a,v)=>`<dt>${a}</dt><dd>${v}</dd>`;
   dialog(`<h2 class="paco-dialog-title">Importar de Opus</h2>
 <p class="note">Se crea un proyecto y una base <b>nuevos</b>; no se toca nada de lo existente.</p>
-<dl class="kv">${fila('Proyecto',`<b>${esc(k)}</b> · ${esc(o.nombre)}`)}${fila('Base de datos',esc(b.nombre))}
+<dl class="kv">${fila('Proyecto',`<b>${esc(k)}</b> · ${esc(o.nombre)}`)}${fila('Datos',esc(b.nombre))}
 ${fila('Insumos',x.insumos+` <span class="muted">(${x.auxiliares} auxiliares con receta)</span>`)}${fila('Conceptos (matrices)',x.conceptos)}
 ${fila('Partidas',x.partidas)}${fila('Renglones de concepto',x.renglones)}
 ${fila('Pie de precio',`Ind. oficina ${p.pie.io}%<br>Ind. campo ${p.pie.ic}%<br>Financ. ${p.pie.fin}% · Utilidad ${p.pie.util}%<br>IVA ${p.pie.iva}%`)}
@@ -950,43 +950,35 @@ function catsOf(b){if(!b)return [];if(!b.cats){b.cats=Object.entries(E.CATS).map
   return b.cats;}
 const catMap=b=>Object.fromEntries(catsOf(b).map(c=>[c.nombre,c.subs.map(x=>x.nombre)]));
 const usoCat=(b,c,sb)=>b.insumos.filter(i=>i.cat===c&&(sb==null||i.sub===sb));
-function categorias(r,m){if(isAll(r))r={...r,baseId:S.bases[0]?.id};const b=base(r.baseId),C=catsOf(b),ed=puedeBase();
-  const btn=(a,id,t,tt)=>ed?`<button class="paco-button ghost" data-ca="${a}" data-id="${id}" title="${tt||t}">${t}</button>`:'';
-  const row=(c,sb,i,n)=>{const u=usoCat(b,c.nombre,sb?sb.nombre:null).length,id=sb?sb.id:c.id;
-    return `<tr${sb?'':' style="background:var(--paco-surface-2,#f6f6f4)"'}><td style="padding-left:${sb?32:12}px">${sb?'└ '+esc(sb.nombre):'<b>'+esc(c.nombre)+'</b> <span class="muted" style="font-size:12px">'+c.subs.length+' sub</span>'}</td><td class="num">${u}</td>
-<td class="num" style="white-space:nowrap">${i>0?btn('up',id,'↑','Subir'):''}${i<n-1?btn('dn',id,'↓','Bajar'):''}${sb?'':btn('addsub',id,'+ Sub','Agregar subcategoría')}${btn('ren',id,'Renombrar')}${btn('del',id,'Borrar')}</td></tr>`;};
-  m.innerHTML=`<div class="crumb">${esc(b.nombre)} › Categorías</div><h1>Categorías FIMA</h1>
-<p class="note">Catálogo de categorías y subcategorías de esta base. Clasifica los insumos y arma el desglose «Por categoría FIMA».${ed?'':' <b>Solo lectura para tu rol.</b>'}</p>
-<div class="bar"><label class="basesel" style="display:flex;align-items:center;gap:8px;font-weight:600">Base de datos <select class="paco-field no-lock" id="cbase" style="max-width:260px">${S.bases.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label><span class="grow"></span>
-${ed?`<button class="paco-button" id="ccopy" ${S.bases.length<2?'disabled title="Solo hay una base"':''}>Copiar de otra base</button><button class="paco-button primary" id="cnew">+ Categoría</button>`:''}</div>
-<div class="card"><table><tr><th>Categoría › Subcategoría</th><th class="num">Insumos</th><th></th></tr>
-${C.map((c,i)=>row(c,null,i,C.length)+c.subs.map((sb,j)=>row(c,sb,j,c.subs.length)).join('')).join('')||'<tr><td colspan=3 class="muted">Sin categorías.</td></tr>'}</table></div>`;
-  $('#cbase').onchange=e=>go({...r,baseId:e.target.value},true);
-  const find=id=>{for(const c of C){if(c.id===id)return [c,null];const sb=c.subs.find(x=>x.id===id);if(sb)return [c,sb];}return [];};
+// ---------- Pestañas Conceptos / Insumos dentro del presupuesto (v0.12) ----------
+function tConceptosP(el,p,b,c,r){conceptos({...r,baseId:p.baseId},el);el.querySelectorAll('.crumb,h1,.basesel').forEach(x=>x.remove());}
+function tInsumosP(el,p,b,c,r){insumos({...r,baseId:p.baseId},el);el.querySelectorAll('.crumb,h1,.basesel').forEach(x=>x.remove());}
+// ---------- Catálogos (v0.12, igual que FIMA Control) ----------
+function categorias(r,m){if(isAll(r)||!r.baseId)r={...r,baseId:(proy(S.proyectos.find(p=>p.vigente)?.id)||S.proyectos[0]||{}).baseId||S.bases[0]?.id};const b=base(r.baseId),C=catsOf(b),ed=puedeBase();
+  const tab=r.ct==='partidas'?'partidas':'cats',fl=r.io==='Ingreso'?'Ingreso':'Egreso',QM=(r.q||'').toLowerCase();
+  const tipoC=c=>c.io||'Egreso';
+  const list=C.filter(c=>tipoC(c)===fl&&(!QM||(c.nombre+' '+c.subs.map(x=>x.nombre).join(' ')).toLowerCase().includes(QM)));
+  const PT=[...new Map(S.proyectos.flatMap(p=>(p.arbol||[]).filter(n=>n.tipo==='grupo').map(n=>[n.nombre||n.desc||'',p]))).entries()].filter(([n])=>n&&(!QM||n.toLowerCase().includes(QM)));
+  const pen='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  m.innerHTML=`<div class="fc-cat"><div class="cat-h"><div><h1>Catálogos</h1><p class="cat-sub">Define cómo se clasifican las transacciones del proyecto.</p></div></div>
+<div class="fc-tabs" role="tablist"><button role="tab" class="${tab==='cats'?'on':''}" data-ct="cats">Categorías y subcategorías</button><button role="tab" class="${tab==='partidas'?'on':''}" data-ct="partidas">Partidas</button></div>
+<div class="fc-bar">${tab==='cats'?`<div class="fc-seg" role="group"><button class="${fl==='Ingreso'?'on':''}" data-io="Ingreso">Ingreso</button><button class="${fl==='Egreso'?'on':''}" data-io="Egreso">Egreso</button></div>`:''}<label class="fc-q"><span aria-hidden="true">⌕</span><input class="paco-field no-lock" id="q" placeholder="${tab==='cats'?'Buscar categoría o subcategoría…':'Buscar partida…'}" value="${esc(r.q||'')}"></label><span class="grow"></span>${tab==='cats'&&ed?`<button class="paco-button" id="cimp">Importar CSV</button><button class="fc-new" id="cnew">+ Nueva categoría</button>`:''}</div>
+${tab==='cats'?`<div class="fc-list">${list.map(c=>{const op=r.open===c.id;return `<div class="fc-row ${op?'open':''}"><div class="fc-head" data-xo="${c.id}" role="button" tabindex="0" aria-expanded="${op}"><span class="chev">›</span><b>${esc(c.nombre)}</b><span class="fc-pill">${c.subs.length} subcategorías</span><span class="grow"></span>${ed?`<button class="paco-button fc-ed" data-ced="${c.id}">${pen} Editar</button>`:''}</div>${op?`<div class="fc-body">${c.subs.map(x=>`<span class="fc-chip">${esc(x.nombre)}</span>`).join('')||'<span class="muted">Sin subcategorías</span>'}</div>`:''}</div>`;}).join('')||`<p class="muted" style="padding:14px">${QM?'Nada con esa búsqueda.':'Aún no hay categorías de '+fl.toLowerCase()+'.'}</p>`}</div>`
+:`<div class="fc-list">${PT.map(([n,p])=>`<div class="fc-row"><div class="fc-head" data-go='${G({v:'proy',proyId:p.id,tab:'presupuesto'})}' role="button" tabindex="0"><b>${esc(n)}</b><span class="fc-pill">${esc(presLbl(p))}</span></div></div>`).join('')||'<p class="muted" style="padding:14px">Sin partidas.</p>'}</div>`}</div>`;
+  m.querySelectorAll('[data-ct]').forEach(x=>x.onclick=()=>go({...r,ct:x.dataset.ct,q:''},true));
+  m.querySelectorAll('[data-io]').forEach(x=>x.onclick=()=>go({...r,io:x.dataset.io,open:null},true));
+  bindLupa(r);
+  m.querySelectorAll('.fc-head[data-xo]').forEach(x=>{const t=()=>keepScroll(()=>{history.replaceState({r:{...r,open:r.open===x.dataset.xo?null:x.dataset.xo}},'');render();});x.onclick=e=>{if(e.target.closest('button'))return;t();};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}};});
   const done=async t=>{await save('base',b);if(t)toast(t);render();};
-  const nm=(t,v)=>{const n=(prompt(t,v||'')||'').trim();return n;};
   if(!ed)return;
-  $('#cnew').onclick=async()=>{const n=nm('Nombre de la categoría');if(!n)return;if(C.some(c=>c.nombre===n))return toast('Ya existe');C.push({id:E.uid(),nombre:n,subs:[]});await done('Categoría creada');};
-  const cp=$('#ccopy');if(cp)cp.onclick=()=>{const otras=S.bases.filter(x=>x.id!==b.id);
-    dialog(`<h2 class="paco-dialog-title">Copiar categorías de otra base</h2><div class="fld"><label>Base origen</label><select class="paco-field" name="src">${otras.map(x=>`<option value="${x.id}">${esc(x.nombre)} · ${catsOf(x).length} categorías</option>`).join('')}</select></div>
-<div class="fld"><label>Modo</label><select class="paco-field" name="modo"><option value="merge">Agregar las que falten (no borra nada)</option><option value="rep">Reemplazar (solo si ningún insumo queda huérfano)</option></select></div>`,async fd=>{
-      const src=catsOf(base(fd.src));const cl=src.map(c=>({id:E.uid(),nombre:c.nombre,subs:c.subs.map(x=>({id:E.uid(),nombre:x.nombre}))}));
-      if(fd.modo==='rep'){const M=Object.fromEntries(cl.map(c=>[c.nombre,c.subs.map(x=>x.nombre)]));const h=b.insumos.filter(i=>i.cat&&(!M[i.cat]||(i.sub&&!M[i.cat].includes(i.sub))));
-        if(h.length)return toast(h.length+' insumos usan categorías que no existen en el origen; usa «Agregar»');b.cats=cl;}
-      else{let n=0;cl.forEach(c=>{const d=C.find(x=>x.nombre===c.nombre);if(!d){C.push(c);n+=1+c.subs.length;}else c.subs.forEach(sb=>{if(!d.subs.some(x=>x.nombre===sb.nombre)){d.subs.push(sb);n++;}});});return done(n?n+' agregadas':'Nada nuevo que copiar');}
-      await done('Categorías reemplazadas');},'Copiar');};
-  m.querySelectorAll('[data-ca]').forEach(x=>x.onclick=async()=>{const a=x.dataset.ca,[c,sb]=find(x.dataset.id);if(!c)return;const L=sb?c.subs:C,it=sb||c,k=L.indexOf(it);
-    if(a==='up'||a==='dn'){const j=a==='up'?k-1:k+1;[L[k],L[j]]=[L[j],L[k]];return done();}
-    if(a==='addsub'){const n=nm('Subcategoría de '+c.nombre);if(!n)return;if(c.subs.some(s=>s.nombre===n))return toast('Ya existe');c.subs.push({id:E.uid(),nombre:n});return done('Subcategoría creada');}
-    if(a==='ren'){const n=nm('Nuevo nombre',it.nombre);if(!n||n===it.nombre)return;if(L.some(s=>s.nombre===n))return toast('Ya existe');
-      const us=usoCat(b,c.nombre,sb?sb.nombre:null);us.forEach(i=>{if(sb){audit(b,i.clave,'Subcategoría',i.sub,n);i.sub=n;}else{audit(b,i.clave,'Categoría',i.cat,n);i.cat=n;}});it.nombre=n;return done('Renombrada'+(us.length?' · '+us.length+' insumos actualizados':''));}
-    if(a==='del'){const us=usoCat(b,c.nombre,sb?sb.nombre:null);
-      if(!us.length){if(!confirm('¿Borrar «'+it.nombre+'»?'))return;L.splice(k,1);return done('Borrada');}
-      const ops=C.flatMap(cc=>cc.subs.filter(s=>!(sb?s===sb:cc===c)).map(s=>[cc.nombre,s.nombre]));
-      if(!ops.length)return toast('No hay otra subcategoría a dónde mover sus insumos');
-      dialog(`<h2 class="paco-dialog-title">«${esc(it.nombre)}» está en uso</h2><p>${us.length} insumos la usan, no se puede borrar así. Reasígnalos y después se borra.</p>
-<div class="fld"><label>Mover los ${us.length} insumos a</label><select class="paco-field" name="dst">${ops.map(([cc,s])=>`<option value="${esc(cc+'\u0001'+s)}">${esc(cc)} › ${esc(s)}</option>`).join('')}</select></div>`,async fd=>{
-        const [nc,ns]=fd.dst.split('\u0001');us.forEach(i=>{audit(b,i.clave,'Categoría',i.cat+' › '+i.sub,nc+' › '+ns);i.cat=nc;i.sub=ns;});L.splice(L.indexOf(it),1);await done(us.length+' insumos reasignados · borrada');},'Reasignar y borrar');}});}
+  $('#cnew').onclick=()=>dialog(`<h2 class="paco-dialog-title">Nueva categoría</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" required></div><div class="fld"><label>Tipo</label><select class="paco-field" name="io"><option ${fl==='Egreso'?'selected':''}>Egreso</option><option ${fl==='Ingreso'?'selected':''}>Ingreso</option></select></div><div class="fld"><label>Subcategorías (una por línea)</label><textarea class="paco-field" name="s" rows="4"></textarea></div>`,async fd=>{const n=(fd.n||'').trim();if(!n)return false;if(C.some(c=>c.nombre===n)){toast('Ya existe');return false;}C.push({id:E.uid(),nombre:n,io:fd.io,subs:(fd.s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({id:E.uid(),nombre:x}))});await done('Categoría creada');},'Crear');
+  $('#cimp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv';inp.onchange=async()=>{const rows=parseCSV(await inp.files[0].text());let n=0;for(const x of rows){const cn=(x[0]||'').trim(),sn=(x[1]||'').trim();if(!cn||/^categor/i.test(cn))continue;let c=C.find(y=>y.nombre===cn);if(!c){c={id:E.uid(),nombre:cn,io:/ingreso/i.test(x[2]||'')?'Ingreso':fl,subs:[]};C.push(c);n++;}if(sn&&!c.subs.some(y=>y.nombre===sn)){c.subs.push({id:E.uid(),nombre:sn});n++;}}await done(n+' agregadas');};inp.click();};
+  m.querySelectorAll('[data-ced]').forEach(x=>x.onclick=()=>{const c=C.find(y=>y.id===x.dataset.ced);if(!c)return;
+    dialog(`<h2 class="paco-dialog-title">Editar ${esc(c.nombre)}</h2><div class="fld"><label>Nombre</label><input class="paco-field" name="n" value="${esc(c.nombre)}" required></div><div class="fld"><label>Tipo</label><select class="paco-field" name="io"><option ${tipoC(c)==='Egreso'?'selected':''}>Egreso</option><option ${tipoC(c)==='Ingreso'?'selected':''}>Ingreso</option></select></div><div class="fld"><label>Subcategorías (una por línea; renombrar o quitar solo si ningún insumo la usa)</label><textarea class="paco-field" name="s" rows="8">${esc(c.subs.map(y=>y.nombre).join('\n'))}</textarea></div>`,async fd=>{
+      const n=(fd.n||'').trim();if(!n)return false;const nuevas=(fd.s||'').split('\n').map(y=>y.trim()).filter(Boolean);
+      const quitadas=c.subs.filter(y=>!nuevas.includes(y.nombre));const usadas=quitadas.filter(y=>usoCat(b,c.nombre,y.nombre).length);if(usadas.length){toast('En uso por insumos: '+usadas.map(y=>y.nombre).join(', '));return false;}
+      if(n!==c.nombre){if(C.some(y=>y!==c&&y.nombre===n)){toast('Ya existe');return false;}usoCat(b,c.nombre,null).forEach(i=>{audit(b,i.clave,'Categoría',i.cat,n);i.cat=n;});c.nombre=n;}
+      c.io=fd.io;c.subs=nuevas.map(y=>c.subs.find(z=>z.nombre===y)||{id:E.uid(),nombre:y});await done('Guardada');});});}
 
 
 // ---------- UdM nueva desde cualquier select de UdM: se agrega al catálogo de la organización ----------

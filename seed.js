@@ -69,7 +69,7 @@ window.buildSeed=function(E){ // E = engine
   const insumos=INS.map(([clave,desc,udm,cat,sub,precio,est,prov])=>({clave,desc,udm,cat,sub,precio,fecha:HOY,est:!!est,
     receta:null,proveedores:[{nombre:prov||'APU Proyecto Demo',precio,fecha:HOY,actual:true}],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}}));
   insumos.push({clave:'4MB15-AUX',desc:'Muro de block 15x20x40 (auxiliar, dentro de la escalera)',udm:'m2',cat:'',sub:'',precio:0,fecha:HOY,receta:MURO.map(([c,q])=>({clave:c,cantidad:q})),proveedores:[],creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}});
-  const base={id:'kronoz-60n',nombre:'Proyecto Demo',nota:'importada del APU 10dic26',creado:{quien:QUIEN,fecha:HOY},insumos,conceptos:[],historial:{},pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16}};
+  const base={id:'demo-base',nombre:'Proyecto Demo',nota:'importada del APU 10dic26',creado:{quien:QUIEN,fecha:HOY},insumos,conceptos:[],historial:{},pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16}};
   CON.forEach(([clave,desc,udm,cd,lin],i)=>{
     const c={clave,desc,udm,lineas:lin.map(([k,q])=>({clave:k,cantidad:q})),creado:{quien:QUIEN,fecha:HOY,nota:'Importado del APU Proyecto Demo'}};
     base.conceptos.push(c);
@@ -82,8 +82,8 @@ window.buildSeed=function(E){ // E = engine
   });
   const g=(nombre,hijos)=>({id:E.uid(),tipo:'grupo',nombre,hijos,abierto:true});
   const k=(clave,cantidad)=>({id:E.uid(),tipo:'concepto',clave,cantidad});
-  const obra={id:'p-e60n',clave:'Proyecto Demo',nombre:'Proyecto Demo, Escenario',cliente:'Constructora Ejemplo',ubicacion:'Proyecto Demo',creado:{quien:QUIEN,fecha:HOY}};
-  const proy={id:'e60n',obraId:obra.id,nombre:'Proyecto Demo, Escenario',baseId:base.id,version:'10dic26',estatus:'Aprobado',vigente:true,fecha:HOY,
+  const obra={id:'p-demo',clave:'Proyecto Demo',nombre:'Proyecto Demo, Escenario',cliente:'Constructora Ejemplo',ubicacion:'Proyecto Demo',creado:{quien:QUIEN,fecha:HOY}};
+  const proy={id:'demo',obraId:obra.id,nombre:'Proyecto Demo, Escenario',baseId:base.id,version:'10dic26',estatus:'Aprobado',vigente:true,fecha:HOY,
     creado:{quien:QUIEN,fecha:HOY,nota:'Versión 10dic26 del APU Proyecto Demo'},
     pie:{io:5,ic:5,fin:0,util:12,adic:0,iva:16},historial:[],
     arbol:[

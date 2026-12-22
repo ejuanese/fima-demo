@@ -457,3 +457,36 @@ body.fdrw-low main{padding-bottom:min(48vh,560px)}
 .cmp td.qed:hover,.cmp td.qed:focus{background:#f3f6fb;outline:none}
 .cmp td.qlock{cursor:not-allowed;color:#667}
 .ib.soft{opacity:.6}
+/* Catálogos */
+.cat-top{margin-bottom:8px}
+.cat-h{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.cat-h>div:first-child{flex:1;min-width:220px}
+.cat-h h1{margin:0 0 4px}
+.cat-sub{margin:0 0 14px;color:var(--theme-text-muted);font-size:13px}
+.cat-act{display:flex;gap:8px;align-items:center}
+.cat-new{background:#111;color:#fff;border:1px solid #111;border-radius:10px;font:inherit;font-weight:600;padding:8px 16px;cursor:pointer;min-height:36px}
+[data-theme=dark] .cat-new{background:#fff;color:#111;border-color:#fff}
+.cat-tabs{margin-bottom:12px}
+.cat-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cat-tools .lupa{flex:1;min-width:220px;max-width:420px}
+.xrows{border:1px solid var(--theme-border);border-radius:14px;background:var(--entry-fill);overflow:hidden}
+.xrow+.xrow{border-top:1px solid var(--theme-border)}
+.xhead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;flex-wrap:wrap}
+.xhead:hover{background:var(--control-hover-bg)}
+.xhead .chev{display:inline-block;width:14px;color:var(--theme-text-muted);transition:transform .15s;font-size:16px}
+.xrow.open .chev{transform:rotate(90deg)}
+.xname{font-weight:600;min-width:0;flex:0 1 auto}
+.cnt{font-size:11px;background:var(--control-hover-bg);color:var(--theme-text-muted);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.xpu{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xpu small{font-size:11px}
+.xedit{min-height:30px;padding:4px 12px;font-size:13px}
+.xbody{padding:4px 14px 14px 38px}
+.xchips{display:flex;flex-wrap:wrap;gap:6px}
+.xchip{font-size:12px;background:var(--control-hover-bg);color:var(--theme-text);border-radius:8px;padding:3px 9px;text-decoration:none}
+.xchip:hover{background:var(--control-selected-bg)}
+.mx table.mt2{width:100%}
+.mx .mt2 td,.mx .mt2 th{padding:6px 8px}
+.mxhead{margin-bottom:8px}
+td.usado{font-size:12px;min-width:120px}
+.ulink{white-space:nowrap}
+@media (max-width:760px){.xbody{padding:4px 10px 12px}.xpu{align-items:flex-start}}

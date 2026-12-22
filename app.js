@@ -84,17 +84,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 const G=r=>esc(JSON.stringify(r));
 
 const ORG='Constructora Ejemplo',SEEDNAME='de ejemplo';
-const SUB=[['Proyectos','proyectos'],['Bases de datos','bases'],['Insumos','insumos'],['Matrices','matrices'],['Conceptos','conceptos'],['Proveedores','proveedores'],['Categorías','categorias'],['Mano de obra','mo'],['Trabajos','trabajos']];
+const SUB=[['Proyectos','proyectos'],['Catálogos','conceptos']];
+const CATV=['bases','insumos','insumo','matriz','conceptos','nuevoConcepto','proveedores','categorias','mo','trabajos'];
+const CATTABS=[['Conceptos','conceptos'],['Insumos','insumos'],['Bases de datos','bases'],['Proveedores','proveedores'],['Mano de obra','mo'],['Trabajos','trabajos'],['Clasificación FIMA','categorias']];
 function nav(){const r=route(),bId=r.baseId||S.bases[0]?.id;
-  const IC={Proyectos:'▤','Bases de datos':'◫',Insumos:'▭',Matrices:'▥',Conceptos:'◰',Proveedores:'◌','Categorías':'⌗','Mano de obra':'⚒',Trabajos:'⚑',Usuarios:'◉','Configuración':'⚙'};const it=(l,rr,on,cls='')=>{const ic=`<i class="ico${cls?' sico':''}">${IC[l]||'·'}</i>`;return rr?`<button class="navi ${cls} ${on?'on':''}" data-go='${G(rr)}' title="${l}">${ic}${l}</button>`:`<button class="navi off ${cls}" data-go='${G({v:'fima',m:l})}'>${ic}${l}</button>`;};
+  const IC={Proyectos:'▤','Catálogos':'◰','Bases de datos':'◫',Insumos:'▭',Matrices:'▥',Conceptos:'◰',Proveedores:'◌','Categorías':'⌗','Mano de obra':'⚒',Trabajos:'⚑',Usuarios:'◉','Configuración':'⚙'};const it=(l,rr,on,cls='')=>{const ic=`<i class="ico${cls?' sico':''}">${IC[l]||'·'}</i>`;return rr?`<button class="navi ${cls} ${on?'on':''}" data-go='${G(rr)}' title="${l}">${ic}${l}</button>`:`<button class="navi off ${cls}" data-go='${G({v:'fima',m:l})}'>${ic}${l}</button>`;};
   let h=`<button class="sbt sbt-rail" data-sbt title="Expandir menú ( [ )" aria-label="Expandir menú">»</button><div class="org"><span class="orgmark">${ORG.slice(0,2)}</span><span><b>${ORG}</b><small>Cambiar organización</small></span><button class="sbt sbt-in" data-sbt title="Plegar menú ( [ )" aria-label="Plegar menú">«</button></div><button class="navi off" data-go='${G({v:'fima',m:'Discover'})}'><i class="ico">◎</i>Discover</button>`;
   h+=`<div class="navsec"><i class="ico">◇</i>Presupuestos <span class="nuevo">nuevo</span></div>`;
-  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo'),'sub'));
+  SUB.forEach(([l,v])=>h+=it(l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId},r.v===v||(v==='conceptos'&&CATV.includes(r.v))||(v==='proyectos'&&(r.v==='proy'||r.v==='obra'))||(r.v==='insumo'&&v==='insumos')||(r.v==='matriz'&&v==='matrices')||(r.v==='nuevoConcepto'&&v==='conceptos')||(r.v==='mo'&&v==='mo'),'sub'));
   h+=`<div class="navsec"><i class="ico">◉</i>Organización</div>`+it('Usuarios',{v:'usuarios'},r.v==='usuarios','sub')+it('Configuración',{v:'config'},r.v==='config','sub');
   const me=yo();h+=`<div class="vercomo"><label for="vcomo">Ver como</label><select class="paco-field" id="vcomo" aria-label="Ver como">${USR.lista.filter(u=>u.activo!==false).map(u=>`<option value="${esc(u.id)}" ${u.id===me.id?'selected':''}>${esc(u.nombre)}${u.admin?' · Admin':''}</option>`).join('')}</select><small>${esc(rolTxt())}</small></div>`;
   $('nav.side').innerHTML=h;$('#vcomo').onchange=e=>{setYo(e.target.value);toast('Viendo como '+yo().nombre);render();};
   const opts=[...SUB.map(([l,v])=>[l,v==='proyectos'||v==='mo'?{v}:{v,baseId:bId}]),['Usuarios',{v:'usuarios'}],['Configuración',{v:'config'}]];
-  $('.mobnav').innerHTML=`<select class="paco-field" aria-label="Sección">${opts.map(([l,rr])=>`<option value='${G(rr)}' ${rr.v===r.v||(rr.v+'s'===r.v)?'selected':''}>${l}</option>`).join('')}</select>`;
+  $('.mobnav').innerHTML=`<select class="paco-field" aria-label="Sección">${opts.map(([l,rr])=>`<option value='${G(rr)}' ${rr.v===r.v||(rr.v==='conceptos'&&CATV.includes(r.v))?'selected':''}>${l}</option>`).join('')}</select>`;
   $('.mobnav select').onchange=e=>go(JSON.parse(e.target.value));}
 const TODAS='*',isAll=r=>r.baseId===TODAS,bs=r=>isAll(r)?S.bases:[base(r.baseId)];
 const bcol=(r,b)=>isAll(r)?`<td><span class="pill">${esc(b.nombre)}</span></td>`:'',bth=r=>isAll(r)?'<th>Base</th>':'';
@@ -103,8 +105,8 @@ function baseSel(r){return `<label class="basesel" style="display:flex;align-ite
 function bindBaseSel(r){const s=document.querySelector('#view select[aria-label=Base]');if(s)s.onchange=()=>go({...r,baseId:s.value},true);}
 
 function render(){const r=route();document.body.classList.toggle('pub',r.v==='cot');if(r.v==='cot'){cotPage(r,$('#view'));return;}nav();if(r.v!=='config')CFG_DRAFT=null;if(r.v!=='mo')MO_DRAFT=null;const m=$('#view');
-  const V={categorias,usuarios,config:configView,bases,insumos,insumo,matrices,matriz,conceptos,nuevoConcepto,proveedores,proyectos,obra:obraView,proy:proyecto,fima,mo:moView,trabajos:trabajosView};
-  (V[r.v]||proyecto)(r,m);lock();}
+  const V={categorias,usuarios,config:configView,bases,insumos,insumo,matrices:conceptos,matriz,conceptos,nuevoConcepto,proveedores,proyectos,obra:obraView,proy:proyecto,fima,mo:moView,trabajos:trabajosView};
+  (V[r.v]||proyecto)(r,m);if(CATV.includes(r.v)&&!['insumo','matriz','nuevoConcepto'].includes(route().v))catWrap(route(),m);lock();}
 function rolTxt(){const r=route();if(esAdmin())return 'Admin (organización)';if(r.v==='proy'){const p=proy(r.proyId);return 'En este proyecto: '+(rolP(p)||'sin acceso');}if(r.v==='obra')return 'En este proyecto: '+(rolEn(r.obraId)||'sin acceso');
   const rs=[...new Set(S.obras.map(o=>(o.equipo||{})[yo().id]).filter(Boolean))];return rs.length?rs.join(' / ')+' según proyecto':'Sin proyectos asignados';}
 // oculta/inhabilita controles de edición según el rol (el backend también lo valida)
@@ -120,13 +122,52 @@ new MutationObserver(()=>{if(lockOn)queueMicrotask(lock);}).observe(document.doc
 
 // ---------- Bases ----------
 function usadaEn(b){return [...new Set(S.proyectos.filter(p=>p.baseId===b.id).map(p=>obra(p.obraId)?.clave||p.nombre.split(' ')[0]))];}
-function bases(r,m){m.innerHTML=`<div class="crumb">Bases de datos · Constructora Ejemplo</div><h1>Bases de datos</h1>
-<p class="note">Las bases son de la organización. Cada proyecto toma conceptos de una base; duplicar copia insumos, matrices y conceptos sin tocar la original.</p>
-<div class="bar"><span class="grow"></span><button class="paco-button" disabled title="Próximamente">Importar APU · Próximamente</button><button class="paco-button primary" id="nb">+ Crear base</button></div>
-<div class="card"><table><tr><th>Base</th><th class="num">Insumos</th><th class="num">Matrices</th><th class="num">Conceptos</th><th class="hide-m">Se usa en</th><th></th></tr>
-${S.bases.map(b=>`<tr><td><a href="#" data-go="${G({v:'conceptos',baseId:b.id})}"><b>${esc(b.nombre)}</b></a><div class="muted" style="font-size:12px">${esc(b.nota||'')}</div></td><td class="num">${b.insumos.length}</td><td class="num">${b.conceptos.length+b.insumos.filter(i=>i.receta&&i.receta.length).length}</td><td class="num">${b.conceptos.length}</td><td class="hide-m">${usadaEn(b).join(', ')||'<span class="muted">ninguno</span>'}</td>
-<td class="num"><button class="paco-button ghost" data-dup="${b.id}">Duplicar</button>${usadaEn(b).length?'':`<button class="paco-button ghost" data-del="${b.id}">Borrar</button>`}</td></tr>`).join('')}</table></div>`;
+// ---------- Catálogos (encabezado común) ----------
+function catWrap(r,m){const tab=r.v;
+  m.querySelectorAll(':scope > .crumb').forEach(x=>x.remove());const h=m.querySelector(':scope > h1');if(h)h.remove();
+  const head=document.createElement('div');head.className='cat-top';
+  head.innerHTML=`<div class="cat-h"><div><h1>Catálogos</h1><p class="cat-sub">Conceptos con su matriz, insumos y bases de datos de la organización. Lo que cambies aquí lo usan todos los presupuestos de la base.</p></div>
+<div class="cat-act"><button class="paco-button" id="ccsv">Importar CSV</button><button class="cat-new" id="cnew">+ Nuevo</button></div></div>
+<div class="tabs cat-tabs" role="tablist">${CATTABS.map(([l,v])=>`<button role="tab" class="${v===tab?'on':''}" data-go='${G(v==='mo'?{v}:{v,baseId:r.baseId||S.bases[0]?.id})}'>${l}</button>`).join('')}</div><div class="cat-tools"></div>`;
+  m.prepend(head);const tools=head.querySelector('.cat-tools');
+  const lp=m.querySelector('.lupa');if(lp){tools.append(lp);}const bsel=m.querySelector('.basesel');if(bsel)tools.append(bsel);
+  if(!tools.children.length)tools.remove();
+  const prim=[...m.querySelectorAll('.paco-button.primary')].find(x=>!head.contains(x)&&/^\s*\+/.test(x.textContent));
+  const nb=head.querySelector('#cnew');if(prim){prim.style.display='none';nb.onclick=()=>prim.click();}else nb.remove();
+  head.querySelector('#ccsv').onclick=()=>importarCSV(r);}
+function parseCSV(t){const rows=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}else if(ch==='"')q=true;else if(ch===','||ch===';'){row.push(c);c='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()))rows.push(row);row=[];}else c+=ch;}row.push(c);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+function importarCSV(r){const v=r.v==='insumos'?'insumos':r.v==='conceptos'?'conceptos':null;
+  if(!v){toast('Importar CSV está en Conceptos e Insumos');return;}if(lockOn){toast('Solo lectura para tu rol');return;}
+  const b=base(r.baseId===TODAS?S.bases[0]?.id:r.baseId);const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv';
+  inp.onchange=async()=>{const t=await inp.files[0].text();let rows=parseCSV(t);if(!rows.length)return;const hd=rows[0].map(x=>x.trim().toLowerCase());const col=(...n)=>hd.findIndex(h=>n.some(k=>h.startsWith(k)));
+    let ic=col('clave'),id=col('desc'),iu=col('u'),ip=col('precio','pu','costo');if(ic<0){ic=0;id=1;iu=2;ip=3;}else rows=rows.slice(1);
+    let nuevos=0,act=0;for(const x of rows){const k=(x[ic]||'').trim().toUpperCase();if(!k)continue;const d=(x[id]||'').trim(),u=(x[iu]||'').trim(),pr=+String(x[ip]||'').replace(/[$,\s]/g,'');
+      if(v==='insumos'){const i=E.ins(b,k);if(i){if(pr>0&&!i.receta&&!i.mo&&pr!==i.precio){audit(b,k,'Precio (CSV)',i.precio,pr);i.precio=pr;i.fecha=hoy();act++;}}else{b.insumos.push({clave:k,desc:d||k,udm:u||'pza',cat:'',sub:'',precio:pr>0?pr:0,fecha:hoy(),proveedores:[],creado:{quien:QUIEN,fecha:hoy(),nota:'Importado de CSV'}});audit(b,k,'Creado (CSV)','—',d);nuevos++;}}
+      else{if(E.con(b,k)||E.ins(b,k))continue;b.conceptos.push({clave:k,desc:d||k,udm:u||'pza',lineas:[],creado:{quien:QUIEN,fecha:hoy(),nota:'Importado de CSV · matriz vacía'}});audit(b,k,'Creado (CSV)','—',d);nuevos++;}}
+    await save('base',b);toast(`${nuevos} nuevos${act?' · '+act+' precios actualizados':''} en ${b.nombre}`);render();};inp.click();}
+// ¿qué presupuestos usan cada insumo? (directo, dentro de conceptos o auxiliares)
+let USOC=null;
+function usoMapa(b){const key=b.id+'|'+S.proyectos.length+'|'+JSON.stringify(S.proyectos.map(p=>p.historial?.length||0));if(USOC&&USOC.key===key&&USOC.b===b)return USOC.m;
+  const m=new Map();for(const p of S.proyectos.filter(p=>p.baseId===b.id)){const pb=baseDe(p),seen=new Set();
+    const ex=k=>{if(seen.has(k))return;seen.add(k);if(!m.has(k))m.set(k,new Set());m.get(k).add(p);const c=E.con(pb,k);const i=c?null:E.ins(pb,k);(c?c.lineas:(i&&i.receta)||[]).forEach(l=>ex(l.clave));};
+    E.walk(p.arbol||[],n=>{if(n.clave)ex(n.clave);});}
+  USOC={key,b,m};return m;}
+const presLbl=p=>{const o=obra(p.obraId);return (o?o.clave:p.nombre.split(' ')[0])+(p.version?' · '+p.version:'');};
+function usadoHTML(b,clave){const ps=[...(usoMapa(b).get(clave)||[])];if(!ps.length)return '<span class="muted">—</span>';
+  return '<span class="muted" style="font-size:12px">Usado en: </span>'+ps.map(p=>`<a href="#" class="ulink" data-go='${G({v:'proy',proyId:p.id,tab:'presupuesto'})}'>${esc(presLbl(p))}</a>`).join(', ');}
+// ---------- Bases de datos ----------
+function usadaEn(b){return [...new Set(S.proyectos.filter(p=>p.baseId===b.id).map(p=>obra(p.obraId)?.clave||p.nombre.split(' ')[0]))];}
+function keepScroll(fn){const y=scrollY;fn();scrollTo(0,y);}
+function bases(r,m){const QM=(r.q||'').toLowerCase();const list=S.bases.filter(b=>!QM||(b.nombre+' '+(b.nota||'')).toLowerCase().includes(QM));
+  m.innerHTML=`<div class="crumb">Bases de datos</div><h1>Bases de datos</h1><div class="bar">${lupa(r,'Buscar base')}<button class="paco-button primary" id="nb">+ Nueva base</button></div>
+<div class="xrows">${list.map(b=>{const op=r.open===b.id;const us=usadaEn(b);return `<div class="xrow ${op?'open':''}"><div class="xhead" data-xo="${b.id}" role="button" tabindex="0" aria-expanded="${op}"><span class="chev">›</span><b class="xname">${esc(b.nombre)}</b><span class="cnt">${b.conceptos.length} conceptos</span><span class="cnt">${b.insumos.length} insumos</span><span class="grow"></span><button class="paco-button xedit" data-edit="${b.id}">Editar</button></div>
+${op?`<div class="xbody"><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(b.nota||'')}${us.length?' · Se usa en '+us.map(esc).join(', '):' · No la usa ningún proyecto'}</div><div class="xchips">${b.conceptos.slice(0,40).map(c=>`<a href="#" class="xchip" data-go='${G({v:'conceptos',baseId:b.id,q:c.clave,open:c.clave})}' title="${esc(c.desc)}">${esc(c.clave)} · ${esc(c.desc.slice(0,38))}${c.desc.length>38?'…':''}</a>`).join('')}${b.conceptos.length>40?`<a href="#" class="xchip" data-go='${G({v:'conceptos',baseId:b.id})}'>+${b.conceptos.length-40} más</a>`:''}${b.conceptos.length?'':'<span class="muted">Sin conceptos</span>'}</div>
+<div class="bar" style="margin:10px 0 0"><button class="paco-button ghost" data-dup="${b.id}">Duplicar</button>${us.length?'':`<button class="paco-button ghost" data-del="${b.id}">Borrar</button>`}</div></div>`:''}</div>`;}).join('')||'<p class="muted">Nada con esa búsqueda.</p>'}</div>
+<p class="note">Las bases son de la organización. Cada presupuesto toma conceptos de una base; duplicar copia insumos y conceptos (con su matriz) sin tocar la original.</p>`;
+  bindLupa(r);
+  m.querySelectorAll('[data-xo]').forEach(x=>{const t=()=>keepScroll(()=>{history.replaceState({r:{...r,open:r.open===x.dataset.xo?null:x.dataset.xo}},'');render();});x.onclick=e=>{if(e.target.closest('button'))return;t();};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}};});
   $('#nb').onclick=async()=>{const n=prompt('Nombre de la base nueva');if(!n)return;const b={id:E.uid(),nombre:n,nota:'capturada a mano',orden:S.bases.length,creado:{quien:QUIEN,fecha:hoy()},insumos:[],conceptos:[],historial:{}};S.bases.push(b);await save('base',b);render();};
+  m.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>{const b=base(x.dataset.edit);dialog(`<h3>Editar base</h3><div class="fld"><label>Nombre</label><input class="paco-field" name="nombre" value="${esc(b.nombre)}" required></div><div class="fld"><label>Nota</label><input class="paco-field" name="nota" value="${esc(b.nota||'')}"></div>`,async fd=>{if(!fd.nombre.trim())return false;b.nombre=fd.nombre.trim();b.nota=fd.nota;await save('base',b);render();});});
   m.querySelectorAll('[data-dup]').forEach(x=>x.onclick=async()=>{const o=base(x.dataset.dup);const c=JSON.parse(JSON.stringify(o));c.id=E.uid();c.nombre='Copia de '+o.nombre;c.nota='duplicada de '+o.nombre+' el '+fmtF(hoy());c.orden=S.bases.length;c.creado={quien:QUIEN,fecha:hoy()};S.bases.push(c);await save('base',c);toast('Base duplicada');render();});
   m.querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{if(!confirm('¿Borrar esta base?'))return;S.bases=S.bases.filter(b=>b.id!==x.dataset.del);await drop('base',x.dataset.del);render();});}
 
@@ -176,11 +217,11 @@ function insumos(r,m){const b=base(r.baseId);const f=r.f||'todos',q=(r.q||'').to
   m.innerHTML=`<div class="crumb">${crumbB(r)} › Insumos</div><h1>Insumos</h1>
 <div class="bar">${baseSel(r)}${lupa(r,'Buscar clave o palabra')}<select class="paco-field no-lock" id="fcat" aria-label="Categoría" style="max-width:260px"><option value="">Todas las categorías</option>${catsOf(bs(r)[0]).map(c=>`<option value="${esc(c.nombre)} › " ${fc===c.nombre+' › '?'selected':''}>${esc(c.nombre)}</option>${c.subs.map(sb=>`<option value="${esc(c.nombre+' › '+sb.nombre)}" ${fc===c.nombre+' › '+sb.nombre?'selected':''}>&nbsp;&nbsp;${esc(sb.nombre)}</option>`).join('')}`).join('')}</select><span class="grow"></span><button class="paco-button primary" id="ni">+ Insumo</button></div>
 <div class="bar">${F.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
-<div class="card" style="overflow-x:auto"><table class="instab"><tr>${bth(r)}<th>Clave</th><th>Descripción</th><th>UdM</th><th class="hide-m">Categoría › Sub</th><th>Proveedor actual</th><th class="num">Precio</th><th>Cotización 2</th><th>Cotización 3</th><th class="hide-m">Último cambio</th></tr>
+<div class="card" style="overflow-x:auto"><table class="instab"><tr>${bth(r)}<th>Clave</th><th>Descripción</th><th>UdM</th><th class="hide-m">Categoría › Sub</th><th>Proveedor actual</th><th class="num">Precio</th><th>Cotización 2</th><th>Cotización 3</th><th>Usado en</th><th class="hide-m">Último cambio</th></tr>
 ${list.map(([b,i])=>{const pa=i.proveedores.find(p=>p.actual);const h=(b.historial[i.clave]||[])[0];const rec=i.receta&&i.receta.length;
 return `<tr class="click" data-go="${G({v:'insumo',baseId:b.id,clave:i.clave})}">${bcol(r,b)}<td class="n" style="white-space:nowrap">${tag(i.clave)}</td><td>${esc(i.desc)} ${i.est?'<span class="pill warn" title="Precio estimado, no viene en el texto del APU">est.</span>':''}</td><td>${esc(i.udm)}</td><td class="hide-m">${i.cat?esc(i.cat)+' › '+esc(i.sub):'<span class="pill warn">Sin categoría</span>'}</td>
-<td>${rec?'Receta':i.sinReceta?'<span class="muted">Sin receta</span>':pa?esc(pa.nombre):'<span class="muted">Sin proveedor</span>'}</td><td class="num" style="white-space:nowrap">${i.udm==='(%)tr'?'<span class="muted">% de trabajos</span>':M(E.costo(b,i.clave))}<div class="muted" style="font-size:11px">${rec?'con receta':fmtF(i.fecha)}</div></td>${[0,1].map(k=>{const q=rec?null:alts(i)[k];return `<td style="white-space:nowrap">${q?cotCell(i,q):'<span class="muted">—</span>'}</td>`;}).join('')}
-<td class="hide-m muted" style="font-size:12px">${h?esc(h.quien)+' · '+fmtF(h.fecha):esc(i.creado?.quien||'')+' · '+fmtF(i.creado?.fecha||i.fecha)}</td></tr>`;}).join('')||'<tr><td colspan=10 class="muted">Nada con ese filtro.</td></tr>'}</table></div>
+<td>${rec?'Receta':i.sinReceta?'<span class="muted">Sin receta</span>':pa?esc(pa.nombre):'<span class="muted">Sin proveedor</span>'}</td><td class="num" style="white-space:nowrap">${i.udm==='(%)tr'?'<span class="muted">% de trabajos</span>':M(E.costo(b,i.clave))}<div class="muted" style="font-size:11px">${rec?'con receta':fmtF(i.fecha)}</div></td>${[0,1].map(k=>{const q=rec?null:alts(i)[k];return `<td style="white-space:nowrap">${q?cotCell(i,q):'<span class="muted">—</span>'}</td>`;}).join('')}<td class="usado">${usadoHTML(b,i.clave)}</td>
+<td class="hide-m muted" style="font-size:12px">${h?esc(h.quien)+' · '+fmtF(h.fecha):esc(i.creado?.quien||'')+' · '+fmtF(i.creado?.fecha||i.fecha)}</td></tr>`;}).join('')||'<tr><td colspan=11 class="muted">Nada con ese filtro.</td></tr>'}</table></div>
 ${all.length>list.length?`<div class="bar"><button class="paco-button ghost" id="vermas">Mostrar los ${all.length} resultados</button><span class="muted">Se muestran ${list.length}; afina la búsqueda para encontrar más rápido.</span></div>`:''}${f==='candtra'?'<p class="note">Insumos de mano de obra con precio por m2, mL, m3… y sin cuadrilla vinculada. En Opus serían <b>Trabajos</b> (destajo). No se convierten solos: abre cada uno y cambia su tipo si aplica.</p>':''}<p class="note">${all.length} de ${tot} insumos${isAll(r)?' en '+S.bases.length+' bases':''}. "est." = precio estimado para el prototipo; el texto del APU no lo trae.</p>`;
   bindBaseSel(r);{const fs=$('#fcat');if(fs)fs.onchange=()=>go({...r,fc:fs.value},true);}m.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>go({...r,f:x.dataset.f},true));
   bindLupa(r);
@@ -284,16 +325,8 @@ function taBind(root,id,items,onPick){const q=root.querySelector('#'+id+'_q'),h=
   q.onkeydown=e=>{if(e.key==='Escape'&&!L.hidden){e.stopPropagation();e.preventDefault();close();return;}if(L.hidden&&e.key==='ArrowDown'){show();e.preventDefault();return;}if(L.hidden)return;
     if(e.key==='ArrowDown'){k=Math.min(k+1,res.length-1);paint();e.preventDefault();}else if(e.key==='ArrowUp'){k=Math.max(k-1,0);paint();e.preventDefault();}else if(e.key==='Enter'){e.preventDefault();pick(k);}};
   L.onmousedown=e=>{const o=e.target.closest('[data-j]');if(o){e.preventDefault();pick(+o.dataset.j);}};}
-function matrices(r,m){const b=base(r.baseId);const QM=E.match(r.q);const ft=r.f||'todos';
-  const all=bs(r).flatMap(b=>[...(ft!=='aux'?b.conceptos.map(c=>[b,c,c.lineas]):[]),...(ft!=='con'?b.insumos.filter(i=>i.receta).map(a=>[b,a,a.receta]):[])]).filter(([,c])=>QM(c));
-  const ord=r.q?E.rank(r.q,all.map(x=>({clave:x[1].clave,x}))).map(y=>y.x):all;const list=ord.slice(0,r.all?1e9:LIMQ);
-  m.innerHTML=`<div class="crumb">${crumbB(r)} › Matrices</div><h1>Matrices</h1><div class="bar">${baseSel(r)}${lupa(r,'Buscar clave o palabra (ej. muro block)')}${[['todos','Todas'],['con','Conceptos'],['aux','Auxiliares']].map(([k,l])=>`<button class="chip ${ft===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
-<div class="card"><table><tr>${bth(r)}<th>Clave</th><th>Descripción</th><th>UdM</th><th class="num">Líneas</th><th class="num">Costo directo</th><th class="num hide-m">PU</th></tr>
-${list.map(([b,c,l])=>{const p=S.proyectos.find(x=>x.baseId===b.id);const pie=p?p.pie:E.pieBase(b);const cd=E.cdMatriz(b,l);return `<tr class="click" data-go="${G({v:'matriz',baseId:b.id,clave:c.clave})}">${bcol(r,b)}<td style="white-space:nowrap">${tag(c.clave)}</td><td>${esc(c.desc)}</td><td>${esc(c.udm)}</td><td class="num">${l.length}</td><td class="num">${M(cd)}</td><td class="num hide-m">${E.con(b,c.clave)?M(E.pie(cd,pie).pu):'<span class="muted">auxiliar</span>'}</td></tr>`;}).join('')||'<tr><td colspan=7 class="muted">Nada con esa búsqueda.</td></tr>'}</table></div>${masBtn(ord.length,list.length)}
-<p class="note">${ord.length} matrices${r.q?' con «'+esc(r.q)+'»':''}. Un auxiliar con receta es una matriz que se usa como insumo. ${bs(r).reduce((t,b)=>t+b.conceptos.reduce((s,c)=>s+c.lineas.length,0),0)} líneas en ${bs(r).reduce((t,b)=>t+b.conceptos.length,0)} matrices de conceptos.</p>`;bindBaseSel(r);bindLupa(r);
-  m.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>go({...r,f:x.dataset.f},true));const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);}
 const GRUPOS=[['MAT','Materiales'],['MO','Mano de obra'],['TRA','Trabajos (destajos)'],['HER','Herramienta'],['CAR','Cargos %'],['EQ','Equipo'],['FLE','Fletes'],['AUX','Auxiliares'],['SUB','Subcontratos'],['CON','Conceptos']];
-function matriz(r,m){const b=base(r.baseId);const c=E.con(b,r.clave)||E.ins(b,r.clave);if(!c){go({v:'matrices',baseId:b.id},true);return;}
+function matriz(r,m){const b=base(r.baseId);if(E.con(b,r.clave)){go({v:'conceptos',baseId:b.id,q:r.clave,open:r.clave},true);return;}const c=E.ins(b,r.clave);if(!c){go({v:'conceptos',baseId:b.id},true);return;}
   const esCon=!!E.con(b,r.clave);const lin=esCon?c.lineas:c.receta||[];const L=E.lineas(b,lin);const cd=E.r(L.reduce((s,l)=>s+l.importe,0));
   const p=S.proyectos.find(x=>x.baseId===b.id);const pie=p?p.pie:E.pieBase(b);
   const usos=[];if(esCon&&p)E.walk(p.arbol,(n,d,par)=>{if(n.clave===c.clave)usos.push(`${par?par.nombre:''} (${qn(n.cantidad)} ${c.udm})`);});
@@ -319,12 +352,38 @@ ${esCon?`<h2>Pie de precio${p?' de '+esc(p.nombre.split(' ')[0]):''}</h2><div cl
   $('#addb').onclick=()=>{const k=$('#addk').value,q=+$('#addq').value;if(!k){toast('Busca y elige un insumo');$('#addk_q').focus();return;}if(!(q>0))return;lin.push({clave:k,cantidad:q});commit('Línea agregada','—',k+' × '+q);};}
 
 // ---------- Conceptos ----------
-function conceptos(r,m){const b=base(r.baseId);const p=S.proyectos.find(x=>x.baseId===b.id);const pie=p?p.pie:E.pieBase(b);const QM=E.match(r.q);
+
+// ---------- Conceptos (cada uno con su matriz / APU) ----------
+function matrizInline(b,c,pie){const lin=c.lineas;const L=E.lineas(b,lin);const cd=E.r(L.reduce((s,l)=>s+l.importe,0));const pp=E.pie(cd,pie);
+  const rend=l=>(['MO','EQ','TRA'].includes(l.tipo)&&l.cantidad>0)?`${qn(E.r(1/l.cantidad))} <span class="muted">${esc(c.udm)}/${esc(l.ins?.udm||'')}</span>`:'<span class="muted">—</span>';
+  const fila=(l,k)=>`<tr><td style="white-space:nowrap">${l.ins?.receta?`<a href="#" data-go="${G({v:'matriz',baseId:b.id,clave:l.clave})}">${tag(l.clave)}</a>`:`<a href="#" data-go="${G({v:'insumo',baseId:b.id,clave:l.clave})}">${tag(l.clave)}</a>`}</td><td>${esc(l.ins?.desc||'¿clave inexistente?')}</td><td>${esc(l.ins?.udm||'')}</td>
+<td class="num"><input class="cant" type="number" step="any" data-k="${k}" value="${l.cantidad}" aria-label="Cantidad ${esc(l.clave)}"></td><td class="num hide-m">${rend(l)}</td><td class="num">${M(l.costo)}</td><td class="num">${M(l.importe)}</td><td><button class="tog" title="Quitar" data-rm="${k}">✕</button></td></tr>`;
+  let body='';GRUPOS.forEach(([t,n])=>{const g=L.map((l,k)=>[l,k]).filter(([l])=>l.tipo===t);if(!g.length)return;body+=`<tr class="g1"><td colspan=6><b>${n}</b></td><td class="num"><b>${M(g.reduce((s,[l])=>s+l.importe,0))}</b></td><td></td></tr>`+g.map(([l,k])=>fila(l,k)).join('');});
+  return `<div class="xbody mx"><div class="grid2 mxhead"><div class="fld"><label>Descripción</label><input class="paco-field" id="cdesc" value="${esc(c.desc)}"></div><div class="fld"><label>Unidad</label><input class="paco-field" id="cudm" value="${esc(c.udm)}" style="max-width:120px"></div></div>
+<div style="overflow-x:auto"><table class="mt2"><tr><th>Insumo</th><th>Descripción</th><th>UdM</th><th class="num">Cantidad</th><th class="num hide-m">Rendimiento</th><th class="num">Costo</th><th class="num">Importe</th><th></th></tr>${body||'<tr><td colspan=8 class="muted">Matriz vacía. Agrega insumos o auxiliares.</td></tr>'}
+<tr class="tot"><td colspan=6>Costo directo · ${L.length} líneas</td><td class="num">${M(cd)}</td><td></td></tr>
+<tr><td colspan=6 class="muted">Pie de precio (FSC ${E.fsc(pie).toFixed(4)}): indirectos ${pie.io}% + ${pie.ic}%, financiamiento ${pie.fin}%, utilidad ${pie.util}%, adicionales ${pie.adic}%</td><td class="num"><b>${M(pp.pu)}</b></td><td></td></tr></table></div>
+<div class="bar" style="margin:10px 0 0">${taHTML('addk','+ Insumo: clave o palabra…')}<input class="cant" id="addq" type="number" step="any" value="1" aria-label="Cantidad"><button class="paco-button" id="addb">Agregar</button></div>
+<details class="mas"><summary>Historial</summary>${hist(b,c.clave,c.creado)}</details></div>`;}
+function conceptos(r,m){const QM=E.match(r.q);
   const all=bs(r).flatMap(b=>b.conceptos.filter(QM).map(c=>[b,c]));const ord=r.q?E.rank(r.q,all.map(x=>({clave:x[1].clave,x}))).map(y=>y.x):all;const list=ord.slice(0,r.all?1e9:LIMQ);
-  m.innerHTML=`<div class="crumb">${crumbB(r)} › Conceptos</div><h1>Conceptos</h1><div class="bar">${baseSel(r)}${lupa(r,'Buscar clave o palabra')}<span class="grow"></span><button class="paco-button primary" data-go="${G({v:'nuevoConcepto',baseId:b.id})}">+ Nuevo concepto</button></div>
-<div class="card"><table><tr>${bth(r)}<th>Clave</th><th>Descripción</th><th>UdM</th><th class="num">Costo directo</th><th class="num">PU</th></tr>
-${list.map(([b,c])=>{const p=S.proyectos.find(x=>x.baseId===b.id);const pie=p?p.pie:E.pieBase(b);const cd=E.cdConcepto(b,c.clave);return `<tr class="click" data-go="${G({v:'matriz',baseId:b.id,clave:c.clave})}">${bcol(r,b)}<td style="white-space:nowrap">${tag(c.clave)}</td><td>${esc(c.desc)}</td><td>${esc(c.udm)}</td><td class="num">${M(cd)}</td><td class="num">${M(E.pie(cd,pie).pu)}</td></tr>`;}).join('')||`<tr><td colspan=6 class="muted">${r.q?'Nada con esa búsqueda.':'Esta base aún no tiene conceptos.'}</td></tr>`}</table></div>${masBtn(ord.length,list.length)}
-<p class="note">${ord.length} conceptos${r.q?' con «'+esc(r.q)+'»':''}. PU con el pie de precio ${p?'de '+esc(p.nombre.split(' ')[0]):'por omisión'} (FSC ${E.fsc(pie).toFixed(4)}).</p>`;bindBaseSel(r);bindLupa(r);const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);}
+  const b0=base(isAll(r)?S.bases[0]?.id:r.baseId);const pieOf=b=>{const p=S.proyectos.find(x=>x.baseId===b.id);return p?p.pie:E.pieBase(b);};
+  const okey=(b,c)=>b.id+':'+c.clave,isOpen=(b,c)=>r.open===c.clave&&(isAll(r)?r.ob===b.id||!r.ob:true);
+  m.innerHTML=`<div class="crumb">Conceptos</div><h1>Conceptos</h1><div class="bar">${lupa(r,'Buscar clave o palabra')}${baseSel(r)}<button class="paco-button primary" data-go="${G({v:'nuevoConcepto',baseId:b0.id})}">+ Nuevo concepto</button></div>
+<div class="xrows">${list.map(([b,c])=>{const pie=pieOf(b);const cd=E.cdConcepto(b,c.clave);const op=isOpen(b,c);return `<div class="xrow ${op?'open':''}"><div class="xhead" data-xo="${esc(okey(b,c))}" role="button" tabindex="0" aria-expanded="${op}"><span class="chev">›</span><span style="white-space:nowrap">${tag(c.clave)}</span><b class="xname">${esc(c.desc)}</b><span class="cnt">${c.lineas.length} insumos</span>${isAll(r)?`<span class="cnt">${esc(b.nombre)}</span>`:''}<span class="grow"></span><span class="xu muted">${esc(c.udm)}</span><span class="xpu"><b>${M(E.pie(cd,pie).pu)}</b><small class="muted">CD ${M(cd)}</small></span><button class="paco-button xedit" data-xed="${esc(okey(b,c))}">Editar</button></div>${op?matrizInline(b,c,pie):''}</div>`;}).join('')||`<p class="muted">${r.q?'Nada con esa búsqueda.':'Esta base aún no tiene conceptos.'}</p>`}</div>${masBtn(ord.length,list.length)}
+<p class="note">${ord.length} conceptos${r.q?' con «'+esc(r.q)+'»':''}. Abre un concepto para ver y editar su matriz (insumos, cantidades, rendimientos e importes). PU con el pie de precio ${(()=>{const p=S.proyectos.find(x=>x.baseId===b0.id);return p?'de '+esc(p.nombre.split(' ')[0]):'por omisión';})()}.</p>`;
+  bindBaseSel(r);bindLupa(r);const vm=$('#vermas');if(vm)vm.onclick=()=>go({...r,all:1},true);
+  const tog=(k,force)=>{const [bid,...cl]=k.split(':');const clave=cl.join(':');keepScroll(()=>{history.replaceState({r:{...r,open:(r.open===clave&&!force)?null:clave,ob:bid}},'');render();});};
+  m.querySelectorAll('[data-xo]').forEach(x=>{x.onclick=e=>{if(e.target.closest('button,a'))return;tog(x.dataset.xo);};x.onkeydown=e=>{if(e.target!==x)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(x.dataset.xo);}};});
+  m.querySelectorAll('[data-xed]').forEach(x=>x.onclick=()=>{tog(x.dataset.xed,true);const d=$('#cdesc');if(d)d.focus();});
+  const row=list.find(([b,c])=>isOpen(b,c));if(!row)return;const [b,c]=row;const lin=c.lineas;
+  const commit=async(que,a,d)=>{audit(b,c.clave,que,a,d);await save('base',b);keepScroll(render);};
+  const ds=$('#cdesc'),us=$('#cudm');ds.onchange=()=>{const v=ds.value.trim();if(!v||v===c.desc){ds.value=c.desc;return;}const a=c.desc;c.desc=v;commit('Descripción',a,v);};
+  us.onchange=()=>{const v=us.value.trim();if(!v||v===c.udm){us.value=c.udm;return;}const a=c.udm;c.udm=v;commit('Unidad',a,v);};
+  m.querySelectorAll('.mx input.cant[data-k]').forEach(x=>x.onchange=()=>{const l=lin[+x.dataset.k];const v=+x.value;if(!(v>=0)){x.value=l.cantidad;return;}const a=l.cantidad;l.cantidad=v;commit('Cantidad de '+l.clave,a,v);});
+  m.querySelectorAll('.mx [data-rm]').forEach(x=>x.onclick=()=>{const l=lin[+x.dataset.rm];if(!confirm('¿Quitar '+l.clave+' de la matriz?'))return;lin.splice(+x.dataset.rm,1);commit('Línea quitada',l.clave+' × '+l.cantidad,'—');});
+  taBind(m,'addk',()=>b.insumos,()=>{const q=$('#addq');q.focus();q.select();});$('#addq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#addb').click();}};
+  $('#addb').onclick=()=>{const k=$('#addk').value,q=+$('#addq').value;if(!k){toast('Busca y elige un insumo');$('#addk_q').focus();return;}if(!(q>0))return;lin.push({clave:k,cantidad:q});commit('Línea agregada','—',k+' × '+q);};}
 function nuevoConcepto(r,m){const b=base(r.baseId);
   const TP=[...E.TIPOS_INS.filter(t=>t!=='CAR'),'CON'].map(t=>[t,E.TIPOS[t]]);
   m.innerHTML=`<div class="crumb">${esc(b.nombre)} › <b>Nuevo concepto</b></div>
@@ -343,7 +402,7 @@ function nuevoConcepto(r,m){const b=base(r.baseId);
   $('#fc').onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));let k=fd.clave.trim().toUpperCase();if(k[0]!=='5')k='5'+k;
     if(k.length<2||E.con(b,k)||E.ins(b,k)){toast('Clave vacía o repetida');return;}
     const src=fd.copia?E.con(b,fd.copia):null;b.conceptos.push({clave:k,desc:fd.desc,udm:fd.udm,lineas:src?JSON.parse(JSON.stringify(src.lineas)):[],creado:{quien:QUIEN,fecha:hoy(),nota:src?'Copiado de '+src.clave:'Capturado a mano'}});
-    audit(b,k,'Creado','—',fd.desc);await save('base',b);go({v:'matriz',baseId:b.id,clave:k},true);};}
+    audit(b,k,'Creado','—',fd.desc);await save('base',b);go({v:'conceptos',baseId:b.id,q:k,open:k},true);};}
 
 // ---------- Proveedores ----------
 function proveedores(r,m){const b=base(r.baseId);const P={};bs(r).forEach(b=>b.insumos.forEach(i=>i.proveedores.forEach(p=>{(P[p.nombre]=P[p.nombre]||{n:0,act:0,cot:0,ult:'',bases:new Set()});P[p.nombre].bases.add(b.nombre);P[p.nombre].n++;if(p.actual)P[p.nombre].act++;else P[p.nombre].cot++;if(p.fecha>P[p.nombre].ult)P[p.nombre].ult=p.fecha;})));

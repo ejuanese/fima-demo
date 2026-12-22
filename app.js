@@ -659,7 +659,7 @@ function gridCss(k,w){let n=GSTK[k],sum=0;for(let i=0;i<n;i++)sum+=w[i];while(n>
   return css;}
 function grid(k,cols,body,foot){const w=colW(k);
   return `<style id="xgs-${k}">${gridCss(k,w)}</style><div class="xgw" tabindex="0" data-grid="${k}" aria-label="Tabla"><table class="xg" id="xg-${k}" style="width:max(100%,${w.reduce((a,b)=>a+b,0)}px)"><colgroup>${w.map((x,i)=>i===GFLEX[k]?'<col>':`<col style="width:${x}px">`).join('')}</colgroup><thead><tr>${cols.map((c,i)=>`<th class="${c[1]}">${c[0]}<span class="rz" data-rz="${i}" title="Arrastra para cambiar el ancho"></span></th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;}
-const parseN=t=>{t=String(t).trim().replace(/,/g,'').replace('−','-');return t===''?NaN:+t;};
+const parseN=t=>{t=String(t).trim().replace(/\s/g,'').replace('−','-');if(t.includes(',')){if(/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t))t=t.replace(/,/g,'');else if(!t.includes('.')&&/^-?\d*,\d+$/.test(t))t=t.replace(',','.');else return NaN;}return t===''?NaN:+t;};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.xgw'))gFoc=null;},true);
 function bindGrid(el,k,o){const wrap=el.querySelector(`[data-grid="${k}"]`);if(!wrap)return;const tb=wrap.querySelector('table'),st=el.querySelector('#xgs-'+k);
   if(gScroll[k]){wrap.scrollLeft=gScroll[k][0];wrap.scrollTop=gScroll[k][1];}

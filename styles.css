@@ -620,3 +620,6 @@ table.ctab2{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto
 /* v0.16.2 Partidas: clave sin badge, "en N partidas" */
 .mono.pck{font-size:11px}
 .enp{font-size:11px;color:var(--fm-muted,#8a8f98);font-weight:400;margin-left:6px;white-space:nowrap}
+/* v0.16.3 Tarjeta casi a pantalla completa, clave sin cortes */
+.fdrw.m-wide{width:95vw}
+.fdrw .ctab td.ct{white-space:nowrap;word-break:normal;min-width:120px}

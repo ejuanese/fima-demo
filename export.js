@@ -4,23 +4,23 @@ const GR=[['MAT','Materiales'],['MO','Mano de obra'],['TRA','Trabajos (destajos)
 const H=a=>({cells:a.map(v=>({v,s:4}))});
 const org=()=>{const c=window.FIMA_CFG||{};return [{cells:[{v:c.nombre||'',s:7}]},{cells:[[c.rfc?'RFC '+c.rfc:'',c.direccion||''].filter(Boolean).join(' · ')]}];};
 const enc=(E,p,b,t)=>[...org(),{cells:[{v:t,s:1}]},{cells:['Proyecto',{v:p.nombre,s:1}]},{cells:['Base de datos',b.nombre||'']},{cells:['Versión',String(p.version??'')+(p.estatus?' · '+p.estatus:'')]},{cells:[]}];
-function presupuesto(E,b,p){const COL=window.FIMA_XCOLOR?E.colores(p.arbol):null;const c=E.calcular(b,p),rows=enc(E,p,b,'Presupuesto');
+function presupuesto(E,b,p,o){const isO=(o&&o.isO)||(()=>true);const COL=window.FIMA_XCOLOR?E.colores(p.arbol):null;const c=E.calcular(b,p),rows=enc(E,p,b,'Presupuesto');
   rows.push(H(['Nivel','Clave','Descripción','UdM','Cantidad','PU','Importe']));
   const rec=(n,d)=>{const i=rows.length,R=i+1;
     if(n.tipo==='concepto'){const cc=E.con(b,n.clave);const cf=COL&&COL.get(n.id);rows.push({lvl:d,cells:[cf?{v:'',fill:E.mix(cf.hex,.55)}:'',n.clave,cc?.desc||'¿clave inexistente?',cc?.udm||'',{v:+n.cantidad||0,s:5},{v:n._pu,s:2},{f:`ROUND(ROUND(E${R},2)*F${R},2)`,v:n._imp,s:2}]});return R;}
     const fl=COL&&COL.get(n.id)?E.tinte(COL.get(n.id)):undefined;const row={lvl:d,cells:[{v:d+1,s:8,fill:fl},{v:n.pc||'',s:8,fill:fl},{v:n.nombre,s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},null]};rows.push(row);
-    const ch=(n.hijos||[]).map(h=>rec(h,d+1));row.cells[6]={f:ch.length?ch.map(k=>'G'+k).join('+'):'0',v:n._imp,s:9,fill:fl};return R;};
+    if(!isO(n)){row.cells[6]={v:n._imp,s:9,fill:fl};return R;}const ch=(n.hijos||[]).map(h=>rec(h,d+1));row.cells[6]={f:ch.length?ch.map(k=>'G'+k).join('+'):'0',v:n._imp,s:9,fill:fl};return R;};
   const top=p.arbol.map(n=>rec(n,0));rows.push({cells:[]});
   const T=rows.length+1;rows.push({cells:['','','Total sin IVA','','','',{f:top.length?top.map(k=>'G'+k).join('+'):'0',v:c.total,s:3}]});
   rows.push({cells:['','','IVA','','',{v:p.pie.iva/100,s:6},{f:`ROUND(G${T}*F${T+1},2)`,v:c.iva,s:2}]});
   rows.push({cells:['','','Total con IVA','','','',{f:`G${T}+G${T+1}`,v:c.conIva,s:3}]});
   return {name:'Presupuesto',cols:[7,16,60,9,13,14,16],freeze:8,rows};}
-function presupuestoCD(E,b,p){const COL=window.FIMA_XCOLOR?E.colores(p.arbol):null;const c=E.calcular(b,p),a=c.alFinal,pi=p.pie,rows=enc(E,p,b,'Presupuesto · costo directo + factor al final');
+function presupuestoCD(E,b,p,o){const isO=(o&&o.isO)||(()=>true);const COL=window.FIMA_XCOLOR?E.colores(p.arbol):null;const c=E.calcular(b,p),a=c.alFinal,pi=p.pie,rows=enc(E,p,b,'Presupuesto · costo directo + factor al final');
   rows.push(H(['Nivel','Clave','Descripción','UdM','Cantidad','PU (CD)','Importe (CD)']));
   const rec=(n,d)=>{const R=rows.length+1;
     if(n.tipo==='concepto'){const cc=E.con(b,n.clave);const cf=COL&&COL.get(n.id);rows.push({lvl:d,cells:[cf?{v:'',fill:E.mix(cf.hex,.55)}:'',n.clave,cc?.desc||'¿clave inexistente?',cc?.udm||'',{v:+n.cantidad||0,s:5},{v:n._cd,s:2},{f:`ROUND(E${R}*F${R},2)`,v:n._cdImp,s:2}]});return R;}
     const fl=COL&&COL.get(n.id)?E.tinte(COL.get(n.id)):undefined;const row={lvl:d,cells:[{v:d+1,s:8,fill:fl},{v:n.pc||'',s:8,fill:fl},{v:n.nombre,s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},null]};rows.push(row);
-    const ch=(n.hijos||[]).map(h=>rec(h,d+1));row.cells[6]={f:ch.length?ch.map(k=>'G'+k).join('+'):'0',v:n._cdImp,s:9,fill:fl};return R;};
+    if(!isO(n)){row.cells[6]={v:n._cdImp,s:9,fill:fl};return R;}const ch=(n.hijos||[]).map(h=>rec(h,d+1));row.cells[6]={f:ch.length?ch.map(k=>'G'+k).join('+'):'0',v:n._cdImp,s:9,fill:fl};return R;};
   const top=p.arbol.map(n=>rec(n,0));rows.push({cells:[]});
   const L=(t,pct,f,v,s)=>{const R=rows.length+1;rows.push({cells:['','',t,'','',pct===null?'':{v:pct/100,s:6},{f:f(R),v,s:s||2}]});return R;};
   const C=L('Costo directo',null,()=>top.length?top.map(k=>'G'+k).join('+'):'0',a.cd,3);

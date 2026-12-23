@@ -41,7 +41,7 @@ window.trickParams = readParams();
   <script src="seed.js?v=0164"></script>
   <script src="xlsx.js?v=0164"></script>
   <script src="export.js?v=0164"></script>
-  <script src="app.js?v=0164"></script>
+  <script src="app.js?v=0165"></script>
   <script src="mo.js?v=0164"></script>
   <script src="paquetes.js?v=0164"></script>
 </head>
@@ -80,7 +80,7 @@ function check(d,actor,key,nv,accion){const us=d['usuarios:org']&&d['usuarios:or
   return u.admin?null:'Sin permiso';}
 const trick={async query(n){if(n==='get_state')return {ok:true,docs:rd()};throw new Error(n)},
 async sendEvent(n,p){p=p||{};const d=rd();
-  if(n==='save_state'){const k=p.key,v=p.value;if(typeof k!=='string'||!k||k.length>80)return {ok:false,error:'clave inválida'};
+  if(n==='save_state'){const k=p.key;let v=p.value;if(p.upload){const U=window.__up=window.__up||{};const b=U[p.upload]=U[p.upload]||[];b[p.part]=v;if(b.filter(x=>x!=null).length<p.parts)return {ok:true,partial:true};v=b.join('');delete U[p.upload];}if(typeof k!=='string'||!k||k.length>80)return {ok:false,error:'clave inválida'};
     const nv=(v==null||v==='')?null:(typeof v==='string'?JSON.parse(v):v);const err=check(d,p.actor,k,nv);if(err)return {ok:false,error:err,denied:true};
     if(nv===null)delete d[k];else d[k]=nv;wr(d);return {ok:true}}
   if(n==='reset_seed'){const err=check(d,p.actor,'',null,'reset');if(err)return {ok:false,error:err,denied:true};localStorage.removeItem(K);return {ok:true}}

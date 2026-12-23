@@ -484,7 +484,7 @@ ${ed&&nOwn?'<div class="bar"><span class="grow"></span><button class="paco-butto
 async function marcarVigente(p){for(const x of S.proyectos.filter(x=>x.obraId===p.obraId&&x.vigente&&x!==p)){x.vigente=false;logP(x,'Presupuesto','Vigente','sí','no');await save('proy',x);}
   if(!p.vigente){p.vigente=true;logP(p,'Presupuesto','Vigente','no','sí');await save('proy',p);}toast('Versión '+p.version+' es la vigente');}
 function duplicarPres(src,o,version,baseId){const c=JSON.parse(JSON.stringify(src));c.id=E.uid();c.obraId=o.id;c.version=version;c.nombre=o.clave+' · '+o.nombre+' · '+version;c.estatus='Borrador';c.vigente=false;c.fecha=hoy();delete c.congelado;delete c.desde;if(congelado(src))c.desde={id:src.id,version:src.version,estatus:src.estatus,total:calcP(null,src).total};
-  if(baseId&&baseId!==c.baseId){c.baseId=baseId;}E.walk(c.arbol,n=>{n.id=E.uid();});c.historial=[];c.creado={quien:QUIEN,fecha:hoy(),nota:'Duplicado de la versión '+src.version};return c;}
+  if(baseId&&baseId!==c.baseId){c.baseId=baseId;}const idm={};E.walk(c.arbol,n=>{const nid=E.uid();idm[n.id]=nid;n.id=nid;});(c.comentarios||[]).forEach(x=>{if(x.ref&&idm[x.ref.id])x.ref={...x.ref,id:idm[x.ref.id]};});c.historial=[];c.creado={quien:QUIEN,fecha:hoy(),nota:'Duplicado de la versión '+src.version};return c;}
 function nuevoPresupuesto(o,desde){const ps=S.proyectos;const v0=fmtF(hoy());
   const d=dialog(`<h2 class="paco-dialog-title">Nuevo presupuesto · ${esc(o.clave)}</h2>
 <div class="fld"><label>Versión</label><input class="paco-field" name="version" required value="${esc(v0)}"></div>

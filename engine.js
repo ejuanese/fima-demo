@@ -128,7 +128,7 @@ E.costoMO=(MO,mo,P)=>{if(!mo||!mo.cuad||!mo.cuad.length)return null;const rend=+
 E.conMO=(base,MO,P)=>{if(!MO||!base.insumos.some(i=>i.mo))return base;let ch=false;const ins=base.insumos.map(i=>{if(!i.mo)return i;const v=E.costoMO(MO,i.mo,P);if(v===null||v===i.precio)return i;ch=true;return {...i,precio:v};});return ch?{...base,insumos:ins}:base;};
 // insumos de mano de obra que parecen destajo (precio por m2/mL/m3… sin cuadrilla vinculada): candidatos a Trabajos. No se convierten solos.
 E.candTrab=base=>base.insumos.filter(i=>E.tipoI(i)==='MO'&&!i.mo&&!(i.receta&&i.receta.length)&&!['jor','hr','(%)tr'].includes(i.udm));
-E.money=v=>(v<0?'−':'')+'$'+Math.abs(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const _NFM=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});E.money=v=>(v<0?'−':'')+'$'+_NFM.format(Math.abs(+v||0));
 // colores de partida: el propio o el heredado (más claro) de la partida padre
 E.PALETA=[['#2563eb','Azul'],['#0891b2','Cian'],['#0d9488','Verde azulado'],['#16a34a','Verde'],['#ca8a04','Ocre'],['#ea580c','Naranja'],['#dc2626','Rojo'],['#db2777','Rosa'],['#7c3aed','Morado'],['#64748b','Gris']];
 E.colorNom=h=>(E.PALETA.find(x=>x[0]===h)||[0,h||'sin color'])[1];

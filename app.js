@@ -30,8 +30,21 @@ const qn=v=>(+v).toLocaleString('en-US',{maximumFractionDigits:6});
 function toast(msg){const t=document.createElement('div');t.className='paco-toast';t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99';document.body.append(t);setTimeout(()=>t.remove(),2200);}
 
 // ---------- persistencia ----------
-async function save(kind,obj,silent){try{const r=await trick.sendEvent('save_state',{key:kind+':'+obj.id,value:JSON.stringify(obj)});
-  if(r&&r.ok===false){if(!silent){toast(r.error||'Sin permiso');await load();render();}return false;}return true;}catch(e){toast('No se pudo guardar');console.error(e);return false;}}
+// Cola local de guardados (IndexedDB): un documento se guarda aquí ANTES de enviarlo y se borra sólo cuando el servidor confirma.
+// Si el envío falla (red, servidor reiniciado, documento enorme), al volver a abrir la app se reenvía solo.
+const PQ={db:null,open(){return this.db||(this.db=new Promise((ok,ko)=>{try{const q=indexedDB.open('fima-pending',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);}catch(e){ko(e);}}));},
+  async op(m,f){try{const d=await this.open();return await new Promise((ok,ko)=>{const t=d.transaction('docs',m),st=t.objectStore('docs'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error);});}catch(e){console.warn('cola local',e);return null;}},
+  put(k,v){return this.op('readwrite',st=>st.put({v,t:Date.now()},k));},del(k){return this.op('readwrite',st=>st.delete(k));},
+  async all(){const d=await this.op('readonly',st=>st.getAllKeys());const out=[];for(const k of d||[]){const x=await this.op('readonly',st=>st.get(k));if(x)out.push([k,x]);}return out;}};
+async function sendDoc(key,value){const C=20000;if(value.length<=C)return trick.sendEvent('save_state',{key,value});const n=Math.ceil(value.length/C),up=E.uid()+E.uid();let r;
+  for(let i=0;i<n;i++){let t=0;for(;;){try{r=await trick.sendEvent('save_state',{key,value:value.slice(i*C,(i+1)*C),upload:up,part:i,parts:n});break;}catch(e){if(++t>=3)throw e;await new Promise(z=>setTimeout(z,800*t));}}if(r&&r.ok===false)return r;}return r;}
+async function save(kind,obj,silent){const key=kind+':'+obj.id,val=JSON.stringify(obj);const big=val.length>200000;if(big)await PQ.put(key,val);
+  try{const r=await sendDoc(key,val);
+  if(r&&r.ok===false){if(big)await PQ.del(key);if(!silent){toast(r.error||'Sin permiso');await load();render();}return false;}if(big)await PQ.del(key);return true;}catch(e){toast('No se pudo guardar; se reintentará al volver a abrir');console.error(e);return false;}}
+async function pendientes(){const L=await PQ.all();if(!L.length)return;let ok=0;
+  const orden=k=>k.startsWith('base:')?0:k.startsWith('obra:')?1:2;L.sort((a,b)=>orden(a[0])-orden(b[0]));
+  for(const[k,x]of L){toast('Guardando en el servidor lo que quedó pendiente…');try{const r=await sendDoc(k,x.v);if(r&&r.ok===false){console.warn('pendiente rechazado',k,r);continue;}await PQ.del(k);ok++;}catch(e){console.error('pendiente',k,e);}}
+  if(ok){await load();render();toast(ok+' documento(s) pendientes guardados');}}
 async function drop(kind,id){try{await trick.sendEvent('save_state',{key:kind+':'+id,value:''});}catch(e){}}
 async function load(){let docs={};try{const r=await trick.query('get_state');docs=r.docs||{};}catch(e){console.error(e);}
   const bases=[],proys=[],obras=[],cots={};for(const[k,v]of Object.entries(docs)){if(!v||typeof v!=='object')continue;if(k.startsWith('base:'))bases.push(v);if(k.startsWith('proy:'))proys.push(v);if(k.startsWith('obra:'))obras.push(v);if(k.startsWith('cot:'))cots[v.token]=v;}COTS=cots;
@@ -528,13 +541,15 @@ function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);re
   const nv=$('#nv');if(nv)nv.onclick=()=>nuevoPresupuesto(o,p);
   if(ro)$('#view').querySelectorAll('input.cant,#addg,#up,#down,#mvu,#mvd,#del,#addc,#ps,#dup,#col,#mva,#cpa').forEach(x=>{x.disabled=true;x.title='Solo lectura';});}
 function logP(p,item,que,a,d){p.historial.unshift({fecha:hoy(),quien:QUIEN,item,que,antes:String(a),despues:String(d)});}
-const OK_='fima-demo:open:';const opMap=p=>{try{return JSON.parse(localStorage.getItem(OK_+p.id)||'{}');}catch(e){return {};}};const opSet=(p,m)=>{try{localStorage.setItem(OK_+p.id,JSON.stringify(m));}catch(e){}};const abreN=(p,n)=>{n.abierto=true;const m=opMap(p);if(n.id in m){delete m[n.id];opSet(p,m);}};const VK='fima-demo:vista:v1';const vista=()=>localStorage.getItem(VK)==='cd'?'cd':'sc';
+// Proyectos grandes (importados de Opus, miles de renglones) abren con las partidas contraídas: pintar todo de golpe tarda.
+const _gp=new WeakMap();const granP=p=>{let x=_gp.get(p.arbol);if(x===undefined){let k=0;E.walk(p.arbol||[],()=>{k++;});x=k>600;_gp.set(p.arbol,x);}return x;};
+const OK_='fima-demo:open:';const opMap=p=>{try{return JSON.parse(localStorage.getItem(OK_+p.id)||'{}');}catch(e){return {};}};const opSet=(p,m)=>{try{localStorage.setItem(OK_+p.id,JSON.stringify(m));}catch(e){}};const abreN=(p,n)=>{n.abierto=true;const m=opMap(p);if(granP(p)){if(m[n.id]!==true){m[n.id]=true;opSet(p,m);}}else if(n.id in m){delete m[n.id];opSet(p,m);}};const VK='fima-demo:vista:v1';const vista=()=>localStorage.getItem(VK)==='cd'?'cd':'sc';
 function tPres(el,p,b,c,r){const rows=[];const CD=vista()==='cd';document.documentElement.classList.toggle('vcd',CD);const IMP=n=>CD?n._cdImp:n._imp,TOT=CD?c.cd:c.total;const lvl=r.lvl;
   const nConc=n=>{let k=0;E.walk(n.hijos||[],x=>{if(x.tipo==='concepto')k++;});return k;};
   const usos={};E.walk(p.arbol,n=>{if(n.tipo==='concepto')usos[n.clave]=(usos[n.clave]||0)+1;});
   // muro dentro de la escalera vía auxiliar con misma receta
-  b.insumos.filter(a=>a.receta).forEach(a=>{b.conceptos.forEach(cc=>{if(JSON.stringify(cc.lineas)===JSON.stringify(a.receta)&&E.usos(b,a.clave).length)usos[cc.clave]=(usos[cc.clave]||0)+1;});});
-  const OM=opMap(p),isO=n=>n.id in OM?!!OM[n.id]:n.abierto!==false;const NUM={};const rec=(nodes,d,pre)=>{const w=nodes.length>99?3:2;nodes.forEach((n,i)=>{const no=(pre?pre+'.':'')+String(i+1).padStart(w,'0');NUM[n.id]=no;rows.push([n,d]);if(n.hijos&&isO(n))rec(n.hijos,d+1,no);});};rec(p.arbol,0,'');
+  {const byL=new Map();b.conceptos.forEach(cc=>{const k=JSON.stringify(cc.lineas);(byL.get(k)||byL.set(k,[]).get(k)).push(cc.clave);});b.insumos.forEach(a=>{if(!a.receta)return;const m=byL.get(JSON.stringify(a.receta));if(m&&E.usos(b,a.clave).length)m.forEach(k=>usos[k]=(usos[k]||0)+1);});}
+  const OM=opMap(p),BIG=granP(p),isO=n=>n.id in OM?!!OM[n.id]:n.abierto!==false&&!BIG;const NUM={};const rec=(nodes,d,pre)=>{const w=nodes.length>99?3:2;nodes.forEach((n,i)=>{const no=(pre?pre+'.':'')+String(i+1).padStart(w,'0');NUM[n.id]=no;rows.push([n,d]);if(n.hijos&&isO(n))rec(n.hijos,d+1,no);});};rec(p.arbol,0,'');
   let selG=false,selD=0;rows.forEach(([n,d])=>{if(n.id===sel&&n.tipo==='grupo'){selG=true;selD=d;}});const grupos=[];E.walk(p.arbol,n=>{if(n.tipo==='grupo')grupos.push(n);});
   const pct=v=>TOT?(v/TOT*100).toFixed(1)+'%':'';
   const COL=E.colores(p.arbol);const cst=n=>{const k=COL.get(n.id);return k?` style="--pc:${k.hex};--pa:${k.own?(n.tipo==='grupo'?'22%':'10%'):'9%'}"`:'';};const ccl=n=>{const k=COL.get(n.id);return k?(n.tipo==='grupo'?(k.own?' pcol':' pcol pinh'):' pcc'):'';};
@@ -706,9 +721,9 @@ function tHist(el,p){el.innerHTML=`<p class="note">Registro de cambios (auditor�
 }
 
 window.startApp=async t=>{trick=t;const se=t.sendEvent.bind(t);t.sendEvent=(n,d)=>se(n,{...(d||{}),actor:yo().id});if(!history.state?.r){const pr=window.trickParams||{};history.replaceState({r:pr.cot?{v:'cot',token:String(pr.cot)}:pr.proyecto?{v:'obra',obraId:pr.proyecto}:{v:'proyectos'}},'');}
-  $('#view').innerHTML='<p class="muted">Cargando…</p>';await load();render();};
+  $('#view').innerHTML='<p class="muted">Cargando…</p>';await load();render();pendientes();};
 // ---------- rejilla tipo Excel ----------
-const n2=v=>(v<0?'−':'')+Math.abs(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const _NF2=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});const n2=v=>(v<0?'−':'')+_NF2.format(Math.abs(+v||0));
 const CWK=CLIPK.replace('clip','colw')+':';
 const GDEF={pres:[62,84,140,360,64,104,116,128,78,56],exp:[150,380,64,110,116,130]};
 const GFLEX={pres:3,exp:1},GMIN={pres:{8:70}};
@@ -863,7 +878,7 @@ ${fila('Diferencia',dif===0?'<span class="pill">Cuadra</span> '+M(0):'<b>'+M(dif
 ${fila('Matrices que no cuadran con Opus',malos.length?malos.map(c=>esc(c.clave)).join(', '):'ninguna')}</dl>
 ${x.avisos.length?`<p class="note">Avisos: ${x.avisos.map(esc).join(' · ')}</p>`:''}`,async()=>{
     b.orden=S.bases.length;S.bases.push(b);S.obras.push(o);S.proyectos.push(p);
-    await save('base',b);await save('obra',o);await save('proy',p);toast('Proyecto importado de Opus');go({v:'proy',proyId:p.id,tab:'presupuesto'});},'Importar').classList.add('opusd');}
+    for(const[k,x]of[['base',b],['obra',o],['proy',p]])await PQ.put(k+':'+x.id,JSON.stringify(x));const okB=await save('base',b);const okO=okB&&await save('obra',o);const okP=okO&&await save('proy',p);if(!(okB&&okO&&okP)){toast('El proyecto quedó guardado en este equipo y se subirá al servidor al volver a abrir FIMA');return;}for(const[k,x]of[['obra',o],['proy',p]])await PQ.del(k+':'+x.id);toast('Proyecto importado de Opus');go({v:'proy',proyId:p.id,tab:'presupuesto'});},'Importar').classList.add('opusd');}
 
 // ---------- Excel ----------
 async function logoImg(){const u=CFG.logo;if(!u)return null;const m=/^data:image\/(png|jpeg);base64,(.*)$/.exec(u);if(!m)return null;

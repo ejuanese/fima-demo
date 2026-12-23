@@ -599,3 +599,7 @@ tr:hover .cmb,tr.sel .cmb,.cmb:focus-visible{opacity:.8}.cmb.has{opacity:1}.cmb.
 #xg-pres td.ccn.has span{display:inline-block;min-width:20px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);color:#111;font-weight:700;line-height:18px}
 #xg-pres td.ccn.done span{opacity:.6}
 #xg-pres td.ccn:hover span{text-decoration:underline}
+.seg{display:inline-flex;border:1px solid var(--paco-border,#d0d5dd);border-radius:8px;overflow:hidden;margin:0 0 14px}
+.seg button{border:0;background:transparent;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.seg button+button{border-left:1px solid var(--paco-border,#d0d5dd)}
+.seg button.on{background:var(--paco-accent,#1f2937);color:#fff;font-weight:600}

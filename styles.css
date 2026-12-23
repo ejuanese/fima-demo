@@ -603,3 +603,17 @@ tr:hover .cmb,tr.sel .cmb,.cmb:focus-visible{opacity:.8}.cmb.has{opacity:1}.cmb.
 .seg button{border:0;background:transparent;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
 .seg button+button{border-left:1px solid var(--paco-border,#d0d5dd)}
 .seg button.on{background:var(--paco-accent,#1f2937);color:#fff;font-weight:600}
+/* v0.16.1 Conceptos como tabla alineada */
+.ctw{padding:0;overflow-x:auto}
+table.ctab2{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+.ctab2 th{font-size:11.5px;font-weight:600;color:var(--fm-muted);background:var(--fm-head);text-align:left;padding:0 8px;height:28px;border-bottom:1px solid var(--fm-line,var(--theme-border));white-space:nowrap}
+.ctab2 td{padding:0 8px;height:34px;border-bottom:1px solid var(--fm-line,var(--theme-border));vertical-align:middle}
+.ctab2 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctab2 .mono{white-space:nowrap}
+.ctab2 tr.xhead{display:table-row;cursor:pointer}
+.ctab2 tr.xhead:hover td{background:var(--control-hover-bg)}
+.ctab2 .cc-ch{width:22px;padding-right:0}.ctab2 .cc-k{width:1%}.ctab2 .cc-u{width:70px}.ctab2 .cc-n{width:64px}.ctab2 .cc-m{width:110px}.ctab2 .cc-e{width:1%;text-align:right}
+.ctab2 .cc-d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0;width:100%}
+.ctab2 tr.xhead.open .chev{transform:rotate(90deg)}
+.ctab2 .xedit{min-height:24px;padding:2px 10px;font-size:12px}
+.ctab2 tr.xopen>td{padding:0;height:auto;background:var(--entry-fill)}

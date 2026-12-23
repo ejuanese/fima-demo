@@ -7,7 +7,7 @@ const enc=(E,p,b,t)=>[...org(),{cells:[{v:t,s:1}]},{cells:['Proyecto',{v:p.nombr
 function presupuesto(E,b,p){const COL=window.FIMA_XCOLOR?E.colores(p.arbol):null;const c=E.calcular(b,p),rows=enc(E,p,b,'Presupuesto');
   rows.push(H(['Nivel','Clave','Descripción','UdM','Cantidad','PU','Importe']));
   const rec=(n,d)=>{const i=rows.length,R=i+1;
-    if(n.tipo==='concepto'){const cc=E.con(b,n.clave);const cf=COL&&COL.get(n.id);rows.push({lvl:d,cells:[cf?{v:'',fill:E.mix(cf.hex,.55)}:'',n.clave,cc?.desc||'¿clave inexistente?',cc?.udm||'',{v:+n.cantidad||0,s:5},{v:n._pu,s:2},{f:`ROUND(E${R}*F${R},2)`,v:n._imp,s:2}]});return R;}
+    if(n.tipo==='concepto'){const cc=E.con(b,n.clave);const cf=COL&&COL.get(n.id);rows.push({lvl:d,cells:[cf?{v:'',fill:E.mix(cf.hex,.55)}:'',n.clave,cc?.desc||'¿clave inexistente?',cc?.udm||'',{v:+n.cantidad||0,s:5},{v:n._pu,s:2},{f:`ROUND(ROUND(E${R},2)*F${R},2)`,v:n._imp,s:2}]});return R;}
     const fl=COL&&COL.get(n.id)?E.tinte(COL.get(n.id)):undefined;const row={lvl:d,cells:[{v:d+1,s:8,fill:fl},{v:n.pc||'',s:8,fill:fl},{v:n.nombre,s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},{s:8,fill:fl},null]};rows.push(row);
     const ch=(n.hijos||[]).map(h=>rec(h,d+1));row.cells[6]={f:ch.length?ch.map(k=>'G'+k).join('+'):'0',v:n._imp,s:9,fill:fl};return R;};
   const top=p.arbol.map(n=>rec(n,0));rows.push({cells:[]});

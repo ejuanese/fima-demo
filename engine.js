@@ -50,10 +50,10 @@ E.pieBase=b=>({...E.PIE0,...(E.PIEORG||{}),...((b&&b.pie)||{})});
 E.fsc=p=>(1+(p.io+p.ic)/100)*(1+(p.fin+p.util+p.adic)/100);
 E.walk=(nodes,fn,depth=0,parent=null)=>nodes.forEach(n=>{fn(n,depth,parent);if(n.hijos)E.walk(n.hijos,fn,depth+1,n);});
 E.prof=nodes=>{let d=0;E.walk(nodes||[],(n,k)=>{if(n.tipo==='grupo'&&k+1>d)d=k+1;});return d;};
-// calcula importes en el árbol; devuelve total
+// calcula importes en el árbol; devuelve total. Como Opus: importe = redondeo(cantidad a 2 decimales × PU, 2)
 E.calcular=(base,proy)=>{const cache={};
   const pu=clave=>cache[clave]??(cache[clave]=E.pie(E.cdConcepto(base,clave),proy.pie));
-  const rec=n=>{if(n.tipo==='concepto'){const p=pu(n.clave);n._pu=p.pu;n._cd=p.cd;n._imp=r(n.cantidad*p.pu);n._cdImp=r(n.cantidad*p.cd);return n._imp;}
+  const rec=n=>{if(n.tipo==='concepto'){const p=pu(n.clave);n._pu=p.pu;n._cd=p.cd;const q=r(+n.cantidad||0);n._imp=r(q*p.pu);n._cdImp=r(q*p.cd);return n._imp;}
     n._imp=r(n.hijos.reduce((s,h)=>s+rec(h),0));n._cdImp=r(n.hijos.reduce((s,h)=>s+h._cdImp,0));return n._imp;};
   const total=r(proy.arbol.reduce((s,n)=>s+rec(n),0));
   const iva=r(total*proy.pie.iva/100);
@@ -72,7 +72,7 @@ E.explosion=(base,proy)=>{const acc={};
     if(!i&&depth<8){const c=E.con(base,l.clave);if(c){abrir(c.lineas,mult*l.cantidad,depth+1,mult*l.importe*f/(mult*l.cantidad||1));return;}}
     const a=acc[l.clave]||(acc[l.clave]={clave:l.clave,cantidad:0,importe:0});a.cantidad+=mult*l.cantidad;a.importe+=imp;});};
   let meta=0;
-  E.walk(proy.arbol,n=>{if(n.tipo==='concepto'){const c=E.con(base,n.clave);if(c){abrir(c.lineas,n.cantidad,0);meta+=E.r(n.cantidad*E.cdMatriz(base,c.lineas));}}});
+  E.walk(proy.arbol,n=>{if(n.tipo==='concepto'){const c=E.con(base,n.clave);if(c){abrir(c.lineas,n.cantidad,0);meta+=E.r(E.r(+n.cantidad||0)*E.cdMatriz(base,c.lineas));}}});
   const vals=Object.values(acc);const T=Math.round(meta*100);
   const fl=vals.map(a=>Math.floor(a.importe*100+1e-6));let rest=T-fl.reduce((s,x)=>s+x,0);
   const ord=vals.map((a,k)=>k).sort((x,y)=>(vals[y].importe*100-fl[y])-(vals[x].importe*100-fl[x]));

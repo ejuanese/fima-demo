@@ -525,7 +525,7 @@ function fima(r,m){m.innerHTML=`<div class="crumb">FIMA</div><h1>${esc(r.m||'FIM
 
 function findNode(arr,id,par=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{n,arr,i,par};if(n.hijos){const f=findNode(n.hijos,id,n);if(f)return f;}}return null;}
 function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);return;}const b=baseDe(p);if(r.tab==='paquetes'){go({v:'obra',obraId:p.obraId,tab:'paquetes'},true);return;}const tab=r.tab||'presupuesto';const o=obra(p.obraId)||{clave:'',nombre:''};{const sk='fima-demo:vista-p:'+p.id;if(!sessionStorage.getItem(sk)){sessionStorage.setItem(sk,1);localStorage.setItem(VK,cfgObra(obra(p.obraId)).v.vista);}}if(!rolP(p)){m.innerHTML=`<h1>Sin acceso</h1><p class="note">${esc(QUIEN)} no tiene rol en el proyecto ${esc(o.clave)}. Un Admin lo asigna en la pestaña Equipo.</p>`;return;}if(selP!==p.id){selP=p.id;msel.clear();sel=null;anchor=null;}const ro=soloLectura(p)||!puedeEditarP(p);if(soloLectura(p)&&!p.congelado){congelar(p);save('proy',p,1);}
-  const T=[['presupuesto','Partidas'],['conceptos','Conceptos'],['comentarios','Comentarios'+(()=>{const k=(p.comentarios||[]).filter(x=>!x.resuelto).length;return k?' ('+k+')':'';})()],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo']];
+  const T=[['presupuesto','Partidas'],['conceptos','Conceptos'],['comentarios','Comentarios'+(()=>{const k=(p.comentarios||[]).filter(x=>!x.resuelto).length;return k?' ('+k+')':'';})()],['pie','Pie de precio'],['explosion','Explosión'],['reportes','Reportes'],['historial','Historial'],['equipo','Equipo'],...(p.importacion?[['importacion','Reporte de importación']]:[])];
   const c=E.calcular(b,p);
   const lockT=[soloLectura(p)?`Presupuesto ${p.estatus.toLowerCase()}: solo lectura. Para cambiarlo, crea una nueva versión.`:!puedeEditarP(p)?`Como ${rolP(p)} ves este presupuesto en solo lectura${rolP(p)==='Revisor'?'; puedes comentar y cambiar el estatus (aprobar/rechazar)':'; puedes exportar a Excel'}.`:'',
     congelado(p)?(()=>{const vivo=E.calcular(efBase(base(p.baseId),p),JSON.parse(JSON.stringify(p))).total,df=E.r(vivo-c.total);return `Precios congelados al aprobar · ${fmtF(p.congelado.fecha)}${Math.abs(df)>=0.005?` · con precios actuales de la base sería ${M(vivo)} (${df>0?'+':''}${M(df)})`:''}`;})():''].filter(Boolean).join('\n');
@@ -535,7 +535,7 @@ function proyecto(r,m){const p=proy(r.proyId);if(!p){go({v:'proyectos'},true);re
 <span class="grow"></span><span class="tots"><span>Sin IVA <b id="ktot">${M(c.total)}</b></span><span>IVA ${p.pie.iva}% <b>${M(c.iva)}</b></span><span>Total <b>${M(c.conIva)}</b></span><span title="Base: ${esc(b.nombre)}">FSC <b>${E.fsc(p.pie).toFixed(4)}</b></span></span><span class="pill">${esc(rolP(p))}</span>${soloLectura(p)&&puedeEditarP(p)?'<button class="paco-button primary sm" id="nv">Crear nueva versión</button>':''}</div>
 <div class="tabrow"><div class="tabs">${T.map(([k,l])=>`<button class="${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="tbar" class="tbar"></div></div><div id="tab"></div>`;
   m.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>go({v:r.v,proyId:p.id,tab:x.dataset.t},true));
-  ({presupuesto:tPres,conceptos:tConceptosP,insumos:tInsumosP,pie:tPie,explosion:tExp,reportes:tRep,historial:tHist,comentarios:tComent,equipo:tEquipo})[tab]($('#tab'),p,b,c,r);fitGrid();
+  ({presupuesto:tPres,conceptos:tConceptosP,insumos:tInsumosP,pie:tPie,explosion:tExp,reportes:tRep,historial:tHist,comentarios:tComent,equipo:tEquipo,importacion:tImport})[tab]($('#tab'),p,b,c,r);fitGrid();
   $('#est').onchange=async e=>{const a=p.estatus,n=e.target.value;if(a===n)return;if(!estPermitido(p,n)){toast('Solo el Revisor del proyecto o un Admin puede aprobar');e.target.value=a;return;}logP(p,'Presupuesto','Estatus',a,n);p.estatus=n;if(soloLectura(p)&&!p.congelado){congelar(p);logP(p,'Presupuesto','Precios congelados','—',M(p.congelado.total));}else if(!soloLectura(p)&&p.congelado){delete p.congelado;logP(p,'Presupuesto','Precios congelados','sí','no (vuelve a la base)');}await save('proy',p);toast('Estatus: '+n);render();};
   const mk=$('#mkv');if(mk)mk.onclick=async()=>{await marcarVigente(p);render();};
   const nv=$('#nv');if(nv)nv.onclick=()=>nuevoPresupuesto(o,p);
@@ -860,7 +860,7 @@ async function importarOpus(file){
     const r=await trick.sendEvent('opus_parse',{upload:up,n,gz,nombre:file.name});
     prog.close();
     if(!r||!r.ok){toast(r&&r.error||'No se pudo importar');return;}
-    vistaPreviaOpus(r);
+    r.archivo=file.name;vistaPreviaOpus(r);
   }catch(e){console.error(e);prog.close();toast('No se pudo importar: '+(e.message||e));}
 }
 function vistaPreviaOpus(r){const {base:b,obra:o,proy:p,resumen:x}=r;
@@ -877,9 +877,68 @@ ${fila('Pie de precio',`Ind. oficina ${p.pie.io}%<br>Ind. campo ${p.pie.ic}%<br>
 ${fila('<b>Total sin IVA (FIMA)</b>','<b>'+M(t.total)+'</b>')}${fila('Total sin IVA en Opus',M(x.opusTotal))}
 ${fila('Diferencia',dif===0?'<span class="pill">Cuadra</span> '+M(0):'<b>'+M(dif)+'</b>')}
 ${fila('Matrices que no cuadran con Opus',malos.length?malos.map(c=>esc(c.clave)).join(', '):'ninguna')}</dl>
-${x.avisos.length?`<p class="note">Avisos: ${x.avisos.map(esc).join(' · ')}</p>`:''}`,async()=>{
+${x.avisos.length?`<p class="note">Avisos: ${x.avisos.map(esc).join(' · ')}</p>`:''}<p class="note">Al importar se abre el reporte de importación completo (por partida, renglones que no cuadran y avisos). Queda en el proyecto, pestaña "Reporte de importación".</p>`,async()=>{
+    p.importacion=armarReporteImp(b,p,x,r.archivo||'');
     b.orden=S.bases.length;S.bases.push(b);S.obras.push(o);S.proyectos.push(p);
-    for(const[k,x]of[['base',b],['obra',o],['proy',p]])await PQ.put(k+':'+x.id,JSON.stringify(x));const okB=await save('base',b);const okO=okB&&await save('obra',o);const okP=okO&&await save('proy',p);if(!(okB&&okO&&okP)){toast('El proyecto quedó guardado en este equipo y se subirá al servidor al volver a abrir FIMA');return;}for(const[k,x]of[['obra',o],['proy',p]])await PQ.del(k+':'+x.id);toast('Proyecto importado de Opus');go({v:'proy',proyId:p.id,tab:'presupuesto'});},'Importar').classList.add('opusd');}
+    for(const[k,x]of[['base',b],['obra',o],['proy',p]])await PQ.put(k+':'+x.id,JSON.stringify(x));const okB=await save('base',b);const okO=okB&&await save('obra',o);const okP=okO&&await save('proy',p);if(!(okB&&okO&&okP)){toast('El proyecto quedó guardado en este equipo y se subirá al servidor al volver a abrir FIMA');return;}for(const[k,x]of[['obra',o],['proy',p]])await PQ.del(k+':'+x.id);toast('Proyecto importado de Opus');go({v:'proy',proyId:p.id,tab:'importacion'});},'Importar').classList.add('opusd');}
+
+// ---------- Reporte de importación (v0.17) ----------
+// Se arma una vez al importar y vive en p.importacion (compacto: solo partidas, renglones que no cuadran y avisos).
+const AVT=[['faltantes','Insumos faltantes','Componentes de una matriz cuyo recurso no viene en el respaldo; esa línea no se importó.'],['sinUdm','Unidad vacía','Insumos o conceptos sin unidad de medida.'],['precioCero','Precio en cero','Insumos sin receta con costo 0 en Opus.'],['duplicadas','Claves duplicadas','La misma clave en más de un recurso de Opus; FIMA usa la primera.'],['sinMatriz','Conceptos sin matriz','Conceptos omitidos porque Opus no trae su matriz.'],['sinConcepto','Renglones sin concepto','Renglones del presupuesto cuyo concepto no existe; no se importaron.'],['otros','Otros','']];
+function armarReporteImp(b,p,x,archivo){const R=x.ren||{},cp=JSON.parse(JSON.stringify(p)),c=E.calcular(b,cp);
+  const part={},filas=[];let nf=0,red=0,nOk=0;const cdM={};
+  for(const k of b.conceptos)if(k.opus)cdM[k.clave]=[E.cdMatriz(b,k.lineas),k.opus.cd];
+  const rec=n=>{const o=R[n.id];if(n.tipo==='concepto'){if(!o)return;const[cq,puO,impO]=o;const q2=E.r(cq);
+      if(Math.abs(cq-q2)>1e-9&&E.r(cq*puO)!==E.r(q2*puO))red++;
+      if(Math.abs(n._imp-impO)<0.005){nOk++;return;}nf++;
+      const m=cdM[n.clave];let mot;
+      if(Math.abs(n._pu-puO)>=0.005)mot=m&&Math.abs(m[0]-m[1])>=0.005?`PU distinto: la matriz no cuadra (CD FIMA ${M(m[0])}, Opus ${M(m[1])})`:'PU distinto con la misma matriz (sobrecosto o redondeo del PU)';
+      else if(Math.abs(E.r(cq*puO)-impO)<0.005)mot='Opus multiplicó la cantidad sin redondear a 2 decimales';
+      else mot='Redondeo de cantidad × PU';
+      if(filas.length<500)filas.push({id:n.id,clave:n.clave,cant:+n.cantidad||0,cantO:cq,puF:n._pu,puO,impF:n._imp,impO,mot});return;}
+    if(o)part[n.id]=[o[2],o[3]];(n.hijos||[]).forEach(rec);};
+  cp.arbol.forEach(rec);
+  const malM=b.conceptos.filter(k=>k.opus&&Math.abs(cdM[k.clave][0]-k.opus.cd)>=0.005),mats=malM.slice(0,300).map(k=>({clave:k.clave,cdF:cdM[k.clave][0],cdO:k.opus.cd}));
+  return {fecha:hoy(),quien:QUIEN,archivo,nombre:x.nombre,cont:{insumos:x.insumos,auxiliares:x.auxiliares,conceptos:x.conceptos,partidas:x.partidas,renglones:x.renglones,tipos:x.tipos||{}},
+    opus:{total:x.opusTotal,cd:p.arbol.length&&p.arbol.every(n=>R[n.id])?E.r(p.arbol.reduce((t,n)=>t+R[n.id][3],0)):x.opusCD},fima:{total:c.total,cd:c.cd},part,filas,nf,nOk,red,mats,nMats:malM.length,av:x.av||{}};}
+function impDatos(p,b,c){const I=p.importacion,rows=[];
+  const walk=(ns,pre,d)=>{let i=0;for(const n of ns){if(n.tipo!=='grupo')continue;i++;const no=pre?pre+'.'+String(i).padStart(2,'0'):String(i).padStart(2,'0');
+    const o=I.part[n.id];rows.push({id:n.id,no,d,nombre:n.nombre,opus:o?o[0]:null,fima:n._imp});walk(n.hijos||[],no,d+1);}};
+  walk(p.arbol,'',0);return rows;}
+function tImport(t,p,b,c){const I=p.importacion;if(!I){t.innerHTML='<p class="note">Este presupuesto no se importó de Opus.</p>';return;}
+  const dif=E.r(c.total-I.opus.total),difI=E.r(I.fima.total-I.opus.total),parts=impDatos(p,b,c),pmal=parts.filter(x=>x.opus!==null&&Math.abs(x.fima-x.opus)>=0.005);
+  const nAv=AVT.reduce((s,[k])=>s+((I.av[k]||{}).n||0),0);
+  const ok=v=>Math.abs(v)<0.005?'<span class="pill">Cuadra</span>':'<b class="neg">'+(v>0?'+':'')+M(v)+'</b>';
+  t.innerHTML=`<div class="imprep">
+<div class="bar"><b>Reporte de importación</b><span class="muted">${esc(I.archivo||I.nombre||'')} · importado el ${fmtF(I.fecha)} por ${esc(I.quien||'')}</span><span class="grow"></span><button class="paco-button ghost sm" id="irxls">Exportar a Excel</button><button class="paco-button ghost sm" id="irprt">Imprimir / PDF</button></div>
+<h2 class="iprt">Reporte de importación · ${esc(p.nombre)}</h2><p class="iprt muted">${esc(I.archivo||'')} · importado el ${fmtF(I.fecha)} por ${esc(I.quien||'')}</p>
+<section class="irs"><h3>Totales sin IVA</h3><table class="irt"><thead><tr><th></th><th class="num">Opus</th><th class="num">FIMA</th><th class="num">Diferencia</th></tr></thead><tbody>
+<tr><td>Al importar</td><td class="num">${M(I.opus.total)}</td><td class="num">${M(I.fima.total)}</td><td class="num">${ok(difI)}</td></tr>
+<tr><td>Hoy (con los cambios posteriores)</td><td class="num">${M(I.opus.total)}</td><td class="num">${M(c.total)}</td><td class="num">${ok(dif)}</td></tr>
+<tr><td>Costo directo</td><td class="num">${M(I.opus.cd)}</td><td class="num">${M(c.cd)}</td><td class="num">${ok(E.r(c.cd-I.opus.cd))}</td></tr></tbody></table></section>
+<section class="irs"><h3>Qué se importó</h3><table class="irt irc"><tbody>
+<tr><td>Conceptos (matrices)</td><td class="num">${I.cont.conceptos}</td></tr><tr><td>Insumos</td><td class="num">${I.cont.insumos}</td></tr><tr><td>Auxiliares con receta</td><td class="num">${I.cont.auxiliares}</td></tr><tr><td>Partidas</td><td class="num">${I.cont.partidas}</td></tr><tr><td>Renglones de concepto</td><td class="num">${I.cont.renglones}</td></tr>
+${Object.entries(I.cont.tipos||{}).map(([k,v])=>`<tr><td class="muted">Recursos Opus · ${esc(k)}</td><td class="num muted">${v}</td></tr>`).join('')}</tbody></table></section>
+<section class="irs"><h3>Renglones</h3><p>${I.nOk} de ${I.nOk+I.nf} renglones cuadran con Opus al centavo. ${I.nf?`<b>${I.nf} no cuadran</b> (abajo, con el motivo).`:'Ninguno difiere.'}</p>
+<p class="note">Regla de redondeo aplicada (como Opus): la cantidad se redondea a 2 decimales antes de multiplicar por el PU. ${I.red?`${I.red} renglones tienen cantidades con más de 2 decimales y habrían diferido sin esta regla.`:'Ningún renglón cambia por esta regla.'}</p>
+<p>Matrices que no cuadran con Opus (CD unitario): ${I.nMats?`<b>${I.nMats}</b>`:'ninguna'}.</p></section>
+<section class="irs"><h3>Avisos (${nAv})</h3>${AVT.map(([k,l,d])=>{const a=I.av[k]||{n:0,items:[]};return `<div class="irav"><div><b>${l}</b>: ${a.n}${d?` <span class="muted">· ${d}</span>`:''}</div>${a.n?`<ul>${a.items.map(it=>`<li>${esc(it.clave||it.en||'')}${it.texto?esc(it.texto):''}${it.desc?' · '+esc(it.desc):''}${it.tipo?' <span class="muted">('+esc(it.tipo)+')</span>':''}${it.n?' · '+it.n+' veces':''}${it.id?' · recurso '+esc(it.id):''}${it.importe?' · '+M(it.importe):''}</li>`).join('')}${a.n>a.items.length?`<li class="muted">… y ${a.n-a.items.length} más</li>`:''}</ul>`:''}</div>`;}).join('')}</section>
+<section class="irs"><h3>Por partida</h3><p class="note">${parts.length} partidas · ${pmal.length?pmal.length+' con diferencia':'todas cuadran'}.</p>
+<table class="irt irp"><thead><tr><th>No.</th><th>Partida</th><th class="num">Opus</th><th class="num">FIMA hoy</th><th class="num">Diferencia</th></tr></thead><tbody>
+${parts.map(x=>{const df=x.opus===null?null:E.r(x.fima-x.opus);return `<tr class="d${Math.min(x.d,3)}${df?' mal':''}"><td>${x.no}</td><td style="padding-left:${8+x.d*14}px">${esc(x.nombre)}</td><td class="num">${x.opus===null?'—':M(x.opus)}</td><td class="num">${M(x.fima)}</td><td class="num">${df===null?'—':df?'<b>'+(df>0?'+':'')+M(df)+'</b>':'0.00'}</td></tr>`;}).join('')}</tbody></table></section>
+<section class="irs"><h3>Renglones que no cuadran (${I.nf})</h3>${I.nf?`<table class="irt"><thead><tr><th>Clave</th><th class="num">Cant. Opus</th><th class="num">PU FIMA</th><th class="num">PU Opus</th><th class="num">Importe FIMA</th><th class="num">Importe Opus</th><th class="num">Dif.</th><th>Motivo</th></tr></thead><tbody>
+${I.filas.map(f=>`<tr><td>${esc(f.clave)}</td><td class="num">${f.cantO}</td><td class="num">${M(f.puF)}</td><td class="num">${M(f.puO)}</td><td class="num">${M(f.impF)}</td><td class="num">${M(f.impO)}</td><td class="num">${M(E.r(f.impF-f.impO))}</td><td>${esc(f.mot)}</td></tr>`).join('')}</tbody></table>${I.nf>I.filas.length?`<p class="note">Se muestran ${I.filas.length} de ${I.nf}.</p>`:''}`:'<p>Todos los renglones cuadran con Opus.</p>'}</section>
+${I.nMats?`<section class="irs"><h3>Matrices que no cuadran (${I.nMats})</h3><table class="irt"><thead><tr><th>Clave</th><th class="num">CD FIMA</th><th class="num">CD Opus</th><th class="num">Dif.</th></tr></thead><tbody>${I.mats.map(m=>`<tr><td>${esc(m.clave)}</td><td class="num">${M(m.cdF)}</td><td class="num">${M(m.cdO)}</td><td class="num">${M(E.r(m.cdF-m.cdO))}</td></tr>`).join('')}</tbody></table></section>`:''}
+</div>`;
+  $('#irprt').onclick=()=>{document.body.classList.add('print-imp');const z=()=>{document.body.classList.remove('print-imp');removeEventListener('afterprint',z);};addEventListener('afterprint',z);window.print();};
+  $('#irxls').onclick=()=>{const H=a=>({cells:a.map(v=>({v,s:4}))}),rows=[{cells:[{v:'Reporte de importación de Opus',s:1}]},{cells:['Proyecto',{v:p.nombre,s:1}]},{cells:['Archivo',I.archivo||'']},{cells:['Importado',I.fecha+' · '+(I.quien||'')]},{cells:[]},
+      H(['','Opus','FIMA','Diferencia']),{cells:['Total sin IVA al importar',{v:I.opus.total,s:2},{v:I.fima.total,s:2},{v:difI,s:2}]},{cells:['Total sin IVA hoy',{v:I.opus.total,s:2},{v:c.total,s:2},{v:dif,s:2}]},{cells:['Costo directo',{v:I.opus.cd,s:2},{v:c.cd,s:2},{v:E.r(c.cd-I.opus.cd),s:2}]},{cells:[]},
+      H(['Importado','Cantidad']),...[['Conceptos (matrices)',I.cont.conceptos],['Insumos',I.cont.insumos],['Auxiliares con receta',I.cont.auxiliares],['Partidas',I.cont.partidas],['Renglones de concepto',I.cont.renglones],['Renglones que cuadran',I.nOk],['Renglones que no cuadran',I.nf],['Matrices que no cuadran',I.nMats],['Renglones con cantidad de más de 2 decimales (regla de redondeo)',I.red]].map(([a,v])=>({cells:[a,v]})),{cells:[]},
+      H(['Aviso','Total']),...AVT.map(([k,l])=>({cells:[l,(I.av[k]||{}).n||0]}))];
+    const sp={name:'Por partida',cols:[10,60,16,16,14],rows:[H(['No.','Partida','Opus','FIMA hoy','Diferencia']),...parts.map(x=>({lvl:x.d,cells:[x.no,x.nombre,x.opus===null?'':{v:x.opus,s:2},{v:x.fima,s:2},x.opus===null?'':{v:E.r(x.fima-x.opus),s:2}]}))]};
+    const sf={name:'Renglones',cols:[16,12,14,14,16,16,12,60],rows:[H(['Clave','Cant. Opus','PU FIMA','PU Opus','Importe FIMA','Importe Opus','Dif.','Motivo']),...I.filas.map(f=>({cells:[f.clave,{v:f.cantO,s:5},{v:f.puF,s:2},{v:f.puO,s:2},{v:f.impF,s:2},{v:f.impO,s:2},{v:E.r(f.impF-f.impO),s:2},f.mot]}))]};
+    const sa={name:'Avisos',cols:[24,18,60,12],rows:[H(['Aviso','Clave','Detalle','Tipo']),...AVT.flatMap(([k,l])=>((I.av[k]||{}).items||[]).map(it=>({cells:[l,it.clave||it.en||'',[it.texto,it.desc,it.id?'recurso '+it.id:'',it.n?it.n+' veces':''].filter(Boolean).join(' · '),it.tipo||'']})))]};
+    xls('Reporte de importación '+p.nombre,[{name:'Resumen',cols:[50,18,18,16],rows},sp,sf,sa]);};}
 
 // ---------- Excel ----------
 async function logoImg(){const u=CFG.logo;if(!u)return null;const m=/^data:image\/(png|jpeg);base64,(.*)$/.exec(u);if(!m)return null;

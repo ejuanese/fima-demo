@@ -623,3 +623,10 @@ table.ctab2{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto
 /* v0.16.3 Tarjeta casi a pantalla completa, clave sin cortes */
 .fdrw.m-wide{width:95vw}
 .fdrw .ctab td.ct{white-space:nowrap;word-break:normal;min-width:120px}
+/* v0.17 reporte de importación */
+.imprep{max-width:1200px}.imprep .irs{margin:18px 0}.imprep h3{font-size:15px;margin:0 0 8px}
+.irt{border-collapse:collapse;width:100%;font-size:13px}.irt th,.irt td{border-bottom:1px solid #e5e5e5;padding:5px 8px;text-align:left;vertical-align:top}.irt th{background:#111;color:#fff;font-weight:600}.irt .num{text-align:right;white-space:nowrap}
+.irc{max-width:520px}.irp tr.d0 td{font-weight:600;background:#f2f2f2}.irp tr.mal td{background:#fff4e5}.imprep .neg{color:#b42318}
+.irav{margin:6px 0}.irav ul{margin:4px 0 8px 18px;padding:0;font-size:13px;max-height:220px;overflow:auto}
+.imprep .iprt{display:none}
+@media print{body.print-imp .imprep .iprt{display:block}body.print-imp .irav ul{max-height:none;overflow:visible}body.print-imp .irt th{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.print-imp .irs{break-inside:auto}}

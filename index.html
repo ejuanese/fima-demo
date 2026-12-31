@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FIMA Presupuestos</title>
+<script>
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+}
+(function bootTheme() {
+  let theme = new URLSearchParams(location.search).get('theme');
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(theme);
+  window.addEventListener('message', event => {
+    if (event.source === parent && event.data && event.data.type === 'pana:theme') {
+      applyTheme(event.data.theme);
+    }
+  });
+})();
+// Deep-link params from a chat trick card (send_trick.sh --params). Declare each
+// one you read under "links" in manifest.json, or no card can send it. Anyone
+// can build this URL, so treat every value as untrusted: validate an id against
+// your own data before acting on it, and never use it as a path unchecked.
+function readParams() {
+  const out = {};
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (key !== 'theme') out[key] = value;
+  }
+  return out;
+}
+window.trickParams = readParams();
+</script>
+
+  <link rel="stylesheet" href="design/theme.css?v=025101">
+  <script src="design/components.js?v=025101"></script>
+  <link rel="stylesheet" href="styles.css?v=025101">
+  <script src="engine.js?v=025101"></script>
+  <script src="permisos.js?v=025101"></script>
+<script src="junta.js?v=025101"></script>
+  <script src="seed.js?v=025101"></script>
+  <script src="xlsx.js?v=025101"></script>
+  <script src="export.js?v=025101"></script>
+  <script src="app.js?v=025101"></script>
+  <script src="mo.js?v=025101"></script>
+  <script src="paquetes.js?v=025101"></script>
+</head>
+<body>
+  <div class="demo-banner" style="position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:9999;font:12px system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .4s">Demo · los cambios se guardan solo en tu navegador</div><script>(function(){var b=document.querySelector(".demo-banner");if(sessionStorage.getItem("fdb")){b.remove();return}sessionStorage.setItem("fdb",1);setTimeout(function(){b.style.opacity=0;setTimeout(function(){b.remove()},500)},4000)})()</script>
+  <div class="shell"><nav class="side" aria-label="Navegación"></nav><main><div class="mobnav"></div><div id="view"></div></main></div>
+  <script>
+// Backend de la demo: estado en localStorage y permisos revisados en el navegador (mismas reglas que la versión completa).
+(function(){const K=window.DEMO_K='fima-demo:docs:v6';
+// datos de una versión anterior de la demo: se borran (también guardados pendientes, lo copiado y renglones abiertos)
+try{const vieja=['fima-demo:docs:v5','fima-demo:docs:v4','fima-demo:docs','fima-demo:docs:v3','fima-demo:paq-seed-09'].filter(k=>localStorage.getItem(k)!==null);
+if(vieja.length){vieja.concat('fima-demo:clip:v1',Object.keys(localStorage).filter(k=>k.startsWith('fima-demo:open:'))).forEach(k=>localStorage.removeItem(k));indexedDB.deleteDatabase('fima-pending');}}catch(e){}
+const rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const srv=FP.servidor(rd,d=>d?localStorage.setItem(K,JSON.stringify(d)):localStorage.removeItem(K));
+const turno=f=>navigator.locks?navigator.locks.request(K,f):Promise.resolve().then(f);
+const trick={query:async(n,q)=>srv.query(n,q),sendEvent:(n,p)=>turno(()=>srv.evento(n,p))};
+window.startApp(trick);})();
+</script>
+</body>
+</html>

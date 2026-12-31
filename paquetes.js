@@ -901,13 +901,22 @@ function pdfPartida(p,D,hid,o,isO=()=>true){const RPC=rpCols(D);const V=rpVis(D,
 // columnas de dinero que no se ven: cuántas y cuánto suman, para que el renglón se entienda
 const ocultasTx=(D,RPC,on)=>{const H=RPC.filter(x=>x[2]&&x[0]!=='imp'&&!RPMODO.includes(x[0])&&!on(x[0]));return H.length?`${H.length===1?'1 columna oculta':H.length+' columnas ocultas'}, ${M(E.r(H.reduce((s,x)=>s+(D.T[x[0]]||0),0)))}.`:'';};
 // ---- demo: semilla de 3 paquetes (solo en la demo). Datos inventados ----
-{const PSK='fima-demo:paq-seed-10',_load=load;let EN=0;load=async function(){
-  // sin datos guardados (primera visita o Restaurar datos): los paquetes de ejemplo se vuelven a crear
-  if(!localStorage.getItem(window.DEMO_K))localStorage.removeItem(PSK);
-  await _load();if(EN||localStorage.getItem(PSK))return;EN=1;try{await siembra();localStorage.setItem(PSK,'1');}finally{EN=0;}};
-// la marca se pone al final: si cierran la página a la mitad, la siguiente visita termina de crearlos
+{const PSK='fima-demo:paq-seed-10',_load=load,TX=()=>window.DEMO_TX;let EN=0;
+// La app no tiene forma de borrar un proyecto, un presupuesto ni una base completos: si hay base y falta alguno de los de ejemplo,
+// la siembra se cortó a la mitad (así quedaban vacías las visitas antes del 31dic26). Lo que alguien borra dentro de ellos no cuenta como faltante
+const falta=d=>Object.keys(d).some(k=>k.startsWith('base:'))&&!(d['obra:p-demo']&&d['proy:demo']);
+// agrega solo los documentos que faltan; lo que ya está no se toca
+function repara(d){const s=window.buildSeed(E),mios=Object.keys(d).filter(k=>k.startsWith('proy:')&&d[k]&&d[k].obraId==='p-demo');
+  for(const [t,L] of [['base',s.bases],['obra',s.obras],['proy',s.proyectos]])for(const o of L){const k=t+':'+o.id;if(d[k])continue;if(t==='obra'&&d['usuarios:org'])o.equipo={...ESEED};if(t==='proy'&&mios.some(k=>d[k].vigente))o.vigente=false;d[k]=o;}
+  return !mios.length;}// si ya hizo su propio presupuesto en Casa Muestra, no se crean v2 ni los paquetes
+load=async function(){if(EN)return _load();
+  for(;;){const d=TX().leer(),nuevo=!Object.keys(d).length;
+    if(!nuevo&&!falta(d)&&localStorage.getItem(PSK))return _load();
+    EN=1;let ok;try{TX().abre();const x=TX().leer();let paq=true;if(falta(x)){paq=repara(x);TX().poner(x);}await _load();if(paq){QUIEN='Laura Méndez';await siembra();}
+      ok=await TX().cierra(()=>localStorage.setItem(PSK,'1'));}finally{EN=0;TX().suelta();}
+    if(ok){avisaTab();if(!esAdmin())await _load();QUIEN=yo().nombre;return;}}};
 async function siembra(){
-  const src=S.proyectos.find(p=>p.vigente)||S.proyectos[0];if(!src)return;const o=obra(src.obraId);if((o.paquetes||[]).length)return;
+  const src=S.proyectos.find(p=>p.id==='demo');if(!src)return;const o=obra(src.obraId);if((o.paquetes||[]).length)return;
   let v=S.proyectos.find(p=>p.obraId===o.id&&p.version==='v2');if(!v){v=duplicarPres(src,o,'v2',src.baseId);v.creado.nota='Versión de trabajo para licitar subcontratos';S.proyectos.push(v);await save('proy',v,1);}if(!v.vigente)await marcarVigente(v);
   const b=baseDe(v);const ks=conceptosP(v).map(n=>n.clave);const imp=[...new Set(ks.filter(k=>/impermeab/i.test(E.con(b,k)?.desc||'')))];
   const t=[tokenNuevo(),tokenNuevo(),tokenNuevo(),tokenNuevo(),tokenNuevo()];const pdf=n=>({name:n,data:'data:application/pdf;base64,JVBERi0xLjEKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNjEyIDc5Ml0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+Cg=='});

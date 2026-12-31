@@ -34,18 +34,18 @@ function readParams() {
 window.trickParams = readParams();
 </script>
 
-  <link rel="stylesheet" href="design/theme.css?v=025101">
-  <script src="design/components.js?v=025101"></script>
-  <link rel="stylesheet" href="styles.css?v=025101">
-  <script src="engine.js?v=025101"></script>
-  <script src="permisos.js?v=025101"></script>
-<script src="junta.js?v=025101"></script>
-  <script src="seed.js?v=025101"></script>
-  <script src="xlsx.js?v=025101"></script>
-  <script src="export.js?v=025101"></script>
-  <script src="app.js?v=025101"></script>
-  <script src="mo.js?v=025101"></script>
-  <script src="paquetes.js?v=025101"></script>
+  <link rel="stylesheet" href="design/theme.css?v=025102">
+  <script src="design/components.js?v=025102"></script>
+  <link rel="stylesheet" href="styles.css?v=025102">
+  <script src="engine.js?v=025102"></script>
+  <script src="permisos.js?v=025102"></script>
+<script src="junta.js?v=025102"></script>
+  <script src="seed.js?v=025102"></script>
+  <script src="xlsx.js?v=025102"></script>
+  <script src="export.js?v=025102"></script>
+  <script src="app.js?v=025102"></script>
+  <script src="mo.js?v=025102"></script>
+  <script src="paquetes.js?v=025102"></script>
 </head>
 <body>
   <div class="demo-banner" style="position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:9999;font:12px system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .4s">Demo · los cambios se guardan solo en tu navegador</div><script>(function(){var b=document.querySelector(".demo-banner");if(sessionStorage.getItem("fdb")){b.remove();return}sessionStorage.setItem("fdb",1);setTimeout(function(){b.style.opacity=0;setTimeout(function(){b.remove()},500)},4000)})()</script>
@@ -56,10 +56,21 @@ window.trickParams = readParams();
 // datos de una versión anterior de la demo: se borran (también guardados pendientes, lo copiado y renglones abiertos)
 try{const vieja=['fima-demo:docs:v5','fima-demo:docs:v4','fima-demo:docs','fima-demo:docs:v3','fima-demo:paq-seed-09'].filter(k=>localStorage.getItem(k)!==null);
 if(vieja.length){vieja.concat('fima-demo:clip:v1',Object.keys(localStorage).filter(k=>k.startsWith('fima-demo:open:'))).forEach(k=>localStorage.removeItem(k));indexedDB.deleteDatabase('fima-pending');}}catch(e){}
-const rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
-const srv=FP.servidor(rd,d=>d?localStorage.setItem(K,JSON.stringify(d)):localStorage.removeItem(K));
+// borrador: mientras se crean los datos de ejemplo todo se escribe en memoria y al final entra de una sola vez.
+// Así, si recargan o cierran a la mitad, no queda nada a medias: la siguiente visita empieza de nuevo
+let borr=null,ini=null,abierto=false;
+const rd=()=>{try{return JSON.parse(borr===null?localStorage.getItem(K):borr)||{}}catch(e){return {}}};
+const wr=d=>{if(!d){borr=null;localStorage.removeItem(K);return;}const t=JSON.stringify(d);if(abierto){borr=t;return;}localStorage.setItem(K,t);borr=null;};
+const srv=FP.servidor(rd,wr);
 const turno=f=>navigator.locks?navigator.locks.request(K,f):Promise.resolve().then(f);
-const trick={query:async(n,q)=>srv.query(n,q),sendEvent:(n,p)=>turno(()=>srv.evento(n,p))};
+// los datos de ejemplo los crea siempre un Admin, aunque la visita esté en Ver como Cliente
+const con=q=>{const u=abierto&&FP.quien(rd(),'');return u?{...q,actor:u.id}:q;};
+const trick={query:async(n,q)=>srv.query(n,con(q)),sendEvent:(n,p)=>turno(()=>srv.evento(n,con(p)))};
+window.DEMO_TX={leer:rd,abre(){ini=localStorage.getItem(K);borr=ini||'{}';abierto=true;},poner(d){borr=JSON.stringify(d);},
+  // false = otra pestaña guardó mientras tanto: vale lo suyo. alFinal corre junto con la escritura
+  cierra:alFinal=>turno(()=>{abierto=false;if(localStorage.getItem(K)!==ini){borr=null;return false;}
+    try{localStorage.setItem(K,borr);borr=null;alFinal();}catch(e){console.warn('sin espacio para guardar',e);}return true;}),
+  suelta(){if(abierto){abierto=false;borr=null;}}};
 window.startApp(trick);})();
 </script>
 </body>
